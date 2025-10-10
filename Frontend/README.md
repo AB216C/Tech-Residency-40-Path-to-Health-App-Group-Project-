@@ -1,3 +1,5 @@
+Each teammate will have to set up docker before adding codes to the repository
+
 These are quick steps to install docker to your computer and clone the repo
 
 Install it to your mack or desktop using the link below:
