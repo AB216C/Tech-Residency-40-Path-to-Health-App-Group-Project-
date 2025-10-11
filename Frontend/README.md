@@ -24,4 +24,6 @@ https://www.docker.com/products/docker-desktop
 
 You're all set now. Time to push the code to the github
 
-Remember to go "git pull origin main" before adding new code to the repository
+- Remember to perform "git pull origin main" before adding new code to the repository
+
+
