@@ -9,7 +9,7 @@ https://www.docker.com/products/docker-desktop
 
 # Next, Open terminal
 
-1. Check docker version 
+1. Check docker version
 
     - docker --version
     - docker compose version
@@ -23,3 +23,5 @@ https://www.docker.com/products/docker-desktop
     - docker compose up --build
 
 You're all set now. Time to push the code to the github
+
+Remember to go "git pull origin main" before adding new code to the repository
