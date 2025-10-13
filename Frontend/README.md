@@ -27,11 +27,12 @@ https://www.docker.com/products/docker-desktop
     - To stop the docker containers, `docker compose down -v`
         - This will remove all the containers, images, and volumes stored
 
-3. Make edits on a new branch
+3. Make edits on a new branch (with the docker environment running)
     - `git checkout -b feature-branch-name`
         - Edit "feature-branch-name" with name of branch
         - Now your VScode should be on the "feature-branch-name" branch
     - Then make any edits you like and `git add .` and `git commit -m "description"`
+        - Changes should be live if the docker containers are running
     
 4. When you want to push to github, make sure other parts of code are up to date:
     - `git checkout main`
