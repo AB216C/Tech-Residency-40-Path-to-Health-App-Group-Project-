@@ -2,3 +2,6 @@
 Backend/.env
 Database/.env
 Frontend/.env
+
+
+.DS_Store
