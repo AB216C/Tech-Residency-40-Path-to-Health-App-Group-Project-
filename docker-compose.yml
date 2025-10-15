@@ -13,9 +13,9 @@ services:
       - db_data:/var/lib/postgresql/data
 
   api:
-    build: ./Backend
-    environment:
-      UVICORN_APP: main:app
+    build:
+      context: ./Backend         
+      dockerfile: Dockerfile     
     depends_on:
       - db
     ports:
