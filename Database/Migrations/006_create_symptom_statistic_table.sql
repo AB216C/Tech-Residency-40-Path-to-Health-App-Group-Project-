@@ -3,9 +3,8 @@
 CREATE TABLE IF NOT EXISTS app.symptom_statistics(
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES app.users(id) ON DELETE CASCADE,
-    symptom_id INT NOT NULL REFERENCES ref.icd_terms(id) ON DELETE CASCADE,
-    -- icd_code VARCHAR(20) NOT NULL,
-    -- symptom_name VARCHAR(100),
+    symptom_id INT NOT NULL REFERENCES app.entry_symptoms(id) ON DELETE CASCADE,
+    icd_code VARCHAR(20) NOT NULL REFERENCES ref.icd_terms(id),
     period_type TEXT CHECK(period_type IN ('daily', 'weekly', 'monthly')) NOT NULL,
     period_start DATE NOT NULL,
     period_end DATE NOT NULL,
