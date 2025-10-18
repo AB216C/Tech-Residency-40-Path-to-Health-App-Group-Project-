@@ -43,7 +43,7 @@ export default StyleSheet.create({
         alignItems: 'center',
     },
     text: {
-        fontSize: 24,
+        fontSize: 20,
         marginVertical: 10,
     },
     homeIndicator: {
