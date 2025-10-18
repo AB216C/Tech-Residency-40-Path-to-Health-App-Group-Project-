@@ -25,8 +25,8 @@ export default function App() {
 
     const content = (
         <ScrollView contentContainerStyle={styles.scrollContent}>
-            <Text style={styles.text}>Elre</Text>
-            <Text style={styles.text}>Welcome to Path to Health App</Text>
+            <Text style={styles.text}>Elre Project</Text>
+            <Text style={styles.text}>Welcome to the Path to Health App!</Text>
         </ScrollView>
     );
 
