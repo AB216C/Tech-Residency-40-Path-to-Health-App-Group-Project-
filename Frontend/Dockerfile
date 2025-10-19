@@ -15,11 +15,11 @@ RUN npm install
 COPY expo-app/ .
 
 # Expose Expo ports
-EXPOSE 19000 19001 19002 19006
+EXPOSE 19000 19001 19002 
 
 # Ensure DevTools are reachable from all hosts
 ENV EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
 ENV REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
 
 # Default command (tunnel = works on all networks)
-CMD ["npx", "expo", "start", "--tunnel", "--web","--port", "19000"]
+CMD ["npx", "expo", "start", "--tunnel"]
