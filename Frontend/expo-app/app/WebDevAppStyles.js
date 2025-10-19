@@ -38,25 +38,11 @@ export default StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
     },
-    scrollContent: {
-        padding: 20,
-        alignItems: 'center',
-    },
-    text: {
-        fontSize: 20,
-        marginVertical: 10,
-    },
     homeIndicator: {
         width: 134,
         height: 5,
         backgroundColor: '#ccc',
         borderRadius: 2.5,
         marginVertical: 10,
-    },
-    fullScreenContainer: {
-        flex: 1,
-        backgroundColor: '#fff',
-        alignItems: 'center',
-        justifyContent: 'center',
     },
 });
