@@ -43,7 +43,7 @@ https://www.docker.com/products/docker-desktop
     - `git checkout feature-branch-name`
         - go back to the "feature-branch-name" branch
     - `git merge dev`
-        - merge the updated main to the "feature-branch-name" branch
+        - merge the updated dev to the "feature-branch-name" branch
         - If there are conflicts with the edits you've made, terminal should prompt you to check the conflicts and ask you to `git add <file>` and `git commit -m "description"`
     - `git push origin feature-branch-name`
     - Then click the PR link in the terminal to create the PR on GitHub (include description of changes)
