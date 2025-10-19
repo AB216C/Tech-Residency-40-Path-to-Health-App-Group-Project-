@@ -2,6 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Text, View, ScrollView, Dimensions, Platform } from 'react-native';
 import { useState } from 'react';
 import styles from './AppStyles.js';
+import LoginPage from './(auth)/login.jsx';
+
 
 export default function App() {
     const [selectedPhone, setSelectedPhone] = useState('iPhone 13');
@@ -27,6 +29,7 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
             <Text style={styles.text}>Elre Project</Text>
             <Text style={styles.text}>Welcome to the Path to Health App!</Text>
+            <LoginPage/>
         </ScrollView>
     );
 
@@ -73,7 +76,6 @@ export default function App() {
     return (
         <View style={styles.fullScreenContainer}>
             {content}
-            <StatusBar style="auto" />
         </View>
     );
 }
