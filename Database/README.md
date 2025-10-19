@@ -22,7 +22,7 @@ This will allow Docker to properly execute and generate tables and their data.
 
 Tests
 ------------------------------------------------------------------------------
-This subfolder will holf files that'll test the database's functionality; from 
+This subfolder will hold files that'll test the database's functionality; from 
 the migrations, scripts, and seeds.
 
 Docs 

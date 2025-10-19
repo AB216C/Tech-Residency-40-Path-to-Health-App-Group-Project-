@@ -1,3 +1,4 @@
+-- Create Entry(s) Table
 CREATE TABLE IF NOT EXISTS app.entries(
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES app.users(id),

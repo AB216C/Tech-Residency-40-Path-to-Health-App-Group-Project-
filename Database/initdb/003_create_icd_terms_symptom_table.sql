@@ -1,3 +1,4 @@
+-- Create ICD-Terms/Symptoms Table
 CREATE TABLE IF NOT EXISTS ref.icd_terms(
     id SERIAL PRIMARY KEY,
     en_name VARCHAR(100) NOT NULL,

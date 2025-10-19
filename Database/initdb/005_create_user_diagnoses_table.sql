@@ -1,3 +1,4 @@
+-- Create User Diagnoses Table
 CREATE TABLE IF NOT EXISTS app.user_diagnoses(
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES app.users(id),
