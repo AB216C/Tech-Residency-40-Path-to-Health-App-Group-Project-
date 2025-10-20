@@ -1,21 +1,37 @@
-import { Button, Text } from 'react-native';
+import { Button, StyleSheet, Text } from 'react-native';
 import {useUser} from '../../hooks/useUser'
+import { useNavigation } from 'expo-router'
 
 const LoginButton = () => {
-    const {login, response, request, discovery} = useUser();
+    const {login} = useUser();
 
     return (
         <>
+            <Text style={styles.text}>Elre Project</Text>
+            <Text style={styles.text}>Welcome to the Path to Health App!</Text>
             <Button
-                title="Sign in with Google"
-                disabled={!request || !discovery}
+                title="Login"
                 onPress={login}
             />
-            {response?.type === 'success' && (
-                <Text>Successfully logged in!</Text>
-            )}
         </>
     )
 }
 
 export default LoginButton;
+
+const styles = StyleSheet.create({
+    scrollContent: {
+        padding: 20,
+        alignItems: 'center',
+    },
+    text: {
+        fontSize: 20,
+        marginVertical: 10,
+    },
+    fullScreenContainer: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+})

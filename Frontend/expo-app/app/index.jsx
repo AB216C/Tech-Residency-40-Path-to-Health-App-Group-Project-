@@ -1,41 +1,34 @@
-import { StatusBar } from 'expo-status-bar';
-import { Text, View, ScrollView, Dimensions, Platform, StyleSheet } from 'react-native';
-import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 
 import LoginButton from './(auth)/LoginButton.jsx';
-import { UserProvider } from '../contexts/UserContext.jsx';
+import { useUser } from '../hooks/useUser.js';
 
 // Important for auth0 to work
 WebBrowser.maybeCompleteAuthSession();
 
-export default function App() {
-    const content = (
-        <UserProvider>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                <Text style={styles.text}>Elre Project</Text>
-                <Text style={styles.text}>Welcome to the Path to Health App!</Text>
-                <LoginButton/>
-            </ScrollView>
-        </UserProvider>
-    );
-    
+const Index = () => {
+    const {user} = useUser();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (user) {
+            router.replace('/dashboard');
+        }
+    }, [user]);
+
     return (
         <View style={styles.fullScreenContainer}>
-            {content}
+            <LoginButton/>
         </View>
     );
 }
 
+export default Index;
+
 const styles = StyleSheet.create({
-    scrollContent: {
-        padding: 20,
-        alignItems: 'center',
-    },
-    text: {
-        fontSize: 20,
-        marginVertical: 10,
-    },
     fullScreenContainer: {
         flex: 1,
         backgroundColor: '#fff',
