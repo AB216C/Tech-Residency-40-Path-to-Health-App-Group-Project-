@@ -12,5 +12,5 @@ CREATE TABLE IF NOT EXISTS ref.icd_terms(
     parent_code TEXT,
     term_type TEXT NOT NULL,
     source TEXT NOT NULL DEFAULT 'ICD-11',
-    version TEXT NOT NULL '2025-01'
+    version TEXT NOT NULL DEFAULT '2025-01'
 );
