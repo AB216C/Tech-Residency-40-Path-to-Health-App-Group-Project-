@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 # (You can delete the `version:` line; Compose v2 ignores it)
+=======
+>>>>>>> c866b2d034eb8301b516bc33e650526a6fb8f9f1
 services:
   db:
     image: pgvector/pgvector:pg16

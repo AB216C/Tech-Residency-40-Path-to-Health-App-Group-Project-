@@ -1,3 +1,4 @@
+-- Create Entry Symptoms Table
 CREATE TABLE IF NOT EXISTS app.entry_symptoms(
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES app.users(id),

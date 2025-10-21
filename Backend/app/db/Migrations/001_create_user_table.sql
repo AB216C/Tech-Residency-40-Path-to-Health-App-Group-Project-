@@ -1,8 +1,9 @@
+-- Create User Table
 CREATE TABLE IF NOT EXISTS app.users(
     id SERIAL PRIMARY KEY,
-    username VARCHAR(100) NOT NULL UNIQUE,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    password_hashed TEXT,
     locale TEXT NULL, -- (for lang)
     auth_provider TEXT, --(ex: auth0)
     external_user_id TEXT UNIQUE, --(0ICD 'sub' (ex: auth0|abc123))
