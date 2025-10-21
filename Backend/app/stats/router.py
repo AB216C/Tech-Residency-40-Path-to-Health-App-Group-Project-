@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.api.deps import get_db
 
-router = APIRouter(prefix="/v1/stats", tags=["stats"])
+router = APIRouter(prefix="/stats", tags=["stats"])
 
 @router.get("/summary")
 def summary(window: str = "week", db: Session = Depends(get_db)):

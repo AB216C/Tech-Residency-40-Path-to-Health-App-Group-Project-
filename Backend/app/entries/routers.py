@@ -6,7 +6,7 @@ from datetime import datetime
 from app.api.deps import get_db
 from app.entries.schemas import EntryCreate, EntryOut
 
-router = APIRouter(prefix="/v1/entries", tags=["entries"])
+router = APIRouter(prefix="/entries", tags=["entries"])
 
 # temporary in-memory store until DB models are added
 _ENTRIES: dict[str, dict] = {}
