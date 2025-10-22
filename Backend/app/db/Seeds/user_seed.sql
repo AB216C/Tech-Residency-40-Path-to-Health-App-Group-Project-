@@ -1,5 +1,4 @@
 -- Add Data into app.user Table
--- 1.
 INSERT INTO app.users(
     first_name, last_name, email, locale, auth_provider,
     external_user_id, is_active, created_at, updated_at, last_login_at 
