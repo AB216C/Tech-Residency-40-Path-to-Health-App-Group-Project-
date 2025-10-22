@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Text, View, ScrollView, Dimensions, Platform } from 'react-native';
 import { useState } from 'react';
 import styles from './AppStyles.js';
+import MockAPI from './mockAPI.js';
 
 export default function App() {
     const [selectedPhone, setSelectedPhone] = useState('iPhone 13');
