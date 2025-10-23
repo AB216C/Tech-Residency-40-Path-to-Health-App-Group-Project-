@@ -39,12 +39,16 @@ export default StyleSheet.create({
         fontWeight: '600',
     },
     scrollContent: {
-        padding: 20,
+        paddingVertical: 1,
         alignItems: 'center',
     },
-    text: {
-        fontSize: 24,
+    header: {
+        fontSize: 30,
         marginVertical: 10,
+    },
+    subheader: {
+        fontSize: 20,
+        marginVertical:1,
     },
     homeIndicator: {
         width: 134,

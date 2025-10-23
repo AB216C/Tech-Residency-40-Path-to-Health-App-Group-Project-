@@ -44,6 +44,7 @@ export default function MockAPI(){
                     <Text>Status:{item.completed? 'Been Completed':'Still pending'}</Text>
                 </View>
             )}
+            scrollEnabled={false}
             />
         </View>
     )
