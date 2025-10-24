@@ -10,7 +10,7 @@ INSERT INTO app.users(
     'google|ak456', TRUE, NOW(), NOW(), NOW()
 ),(
     'Emily', 'Clark', 'emily.clark@example.com', 'en', 'facebook',
-    'google|ak457', TRUE, NOW(), NOW(), NOW()
+    'facebook|ak457', TRUE, NOW(), NOW(), NOW()
 ),(
     'David', 'Lee', 'david.lee@example.com', 'en', 'auth0',
     'auth0|dl789', FALSE, NOW(), NOW(), NOW()
