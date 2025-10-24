@@ -3,6 +3,7 @@ import { Text, View, ScrollView, Dimensions, Platform } from 'react-native';
 import { useState } from 'react';
 import styles from './AppStyles.js';
 import MockAPI from './mockAPI.js';
+import BackendAPI from './testBackendAPI.js';
 
 export default function App() {
     const [selectedPhone, setSelectedPhone] = useState('iPhone 13');
@@ -29,6 +30,7 @@ export default function App() {
             <Text style={styles.header}>Elre Project</Text>
             <Text style={styles.subheader}>Welcome to the Path to Health App!</Text>
             <MockAPI/>
+            <BackendAPI/>
         </ScrollView>
     );
 
