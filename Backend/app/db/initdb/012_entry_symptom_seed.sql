@@ -1,5 +1,5 @@
 -- Add Data into app.entry_symptoms Table
-INSERT INTO TABLE app.entry_symptoms(
+INSERT INTO app.entry_symptoms(
     user_id, symptom_code, confidence, severity, attrs, created_at
 )VALUES(
     1, 'R51', .95, 2, {'note': 'Mild Headache'} , NOW()
