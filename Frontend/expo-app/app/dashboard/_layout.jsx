@@ -12,17 +12,52 @@ const DashboardLayout = () => {
                 tabBarInactiveTintColor: "grey",
             }}>
                 <Tabs.Screen 
-                    name='Profile'
-                    options={{ headerShown: false, tabBarIcon: ({ focused }) => (
+                    name='NewEntry'
+                    options={{ title: "New Entry", headerShown: false, tabBarIcon: ({ focused }) => (
                     <Ionicons 
-                        size={24} 
-                        name={focused ? 'person': 'person-outline'} 
-                        color={focused ? "black" : "blue"} 
+                        size={30} 
+                        name={focused ? 'create': 'create-outline'} 
+                        color={focused ? "black" : "grey"} 
                         />
                     )}}
                 />
                 <Tabs.Screen 
-                    name='History'
+                    name='Insights'
+                    options={{ headerShown: false, tabBarIcon: ({ focused }) => (
+                    <Ionicons 
+                        size={24} 
+                        name={focused ? 'bulb': 'bulb-outline'} 
+                        color={focused ? "black" : "grey"} 
+                        />
+                    )}}
+                />
+                <Tabs.Screen 
+                    name='Journal'
+                    options={{ headerShown: false, tabBarIcon: ({ focused }) => (
+                    <Ionicons 
+                        size={24} 
+                        name={focused ? 'book': 'book-outline'} 
+                        color={focused ? "black" : "grey"} 
+                        />
+                    )}}
+                />
+                <Tabs.Screen 
+                    name='Profile'
+                    options={{ title: "Account", headerShown: false, tabBarIcon: ({ focused }) => (
+                    <Ionicons 
+                        size={24} 
+                        name={focused ? 'person': 'person-outline'} 
+                        color={focused ? "black" : "grey"} 
+                        />
+                    )}}
+                />
+                <Tabs.Screen 
+                    name='(input)/TextInput'
+                    options={{href: null}}
+                />
+                <Tabs.Screen 
+                    name='(input)/VoiceInput'
+                    options={{href: null}}
                 />
             </Tabs>
         </UserOnly>

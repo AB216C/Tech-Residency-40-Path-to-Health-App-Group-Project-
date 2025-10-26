@@ -145,10 +145,24 @@ export const UserProvider = ({children}) => {
         }
     }
 
+    // Delete Account
+    const deleteUser = async () => {
+        try {
+
+        } catch (error) {
+
+        } finally {
+            await SecureStore.deleteItemAsync("accessToken");
+            await SecureStore.deleteItemAsync("idToken");
+            setUser(null);
+            setLoading(false);
+        }
+    }
+
     console.log("external user: ", user);
 
     return (
-        <UserContext.Provider value={{user, authChecked, login, logout}}>
+        <UserContext.Provider value={{user, authChecked, login, logout, deleteUser, loading}}>
             {children}
         </UserContext.Provider>
     )

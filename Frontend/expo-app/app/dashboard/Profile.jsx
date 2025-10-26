@@ -1,21 +1,53 @@
+import Spacer from '../../components/Spacer';
+import ThemedText from '../../components/ThemedText';
+import ThemedView from '../../components/ThemedView';
 import { useUser } from '../../hooks/useUser';
-import { Image, Text, Button, View, StyleSheet } from 'react-native';
+import { Image, Text, StyleSheet, Dimensions, Pressable, ActivityIndicator } from 'react-native';
+
+const {width: screenWidth} = Dimensions.get('window');
 
 const Profile = () => {
-    const { user, logout, loading } = useUser();
+    const { user, logout, loading, deleteUser } = useUser();
 
     return (
-        <View style={styles.fullScreenContainer}>
+        <ThemedView safe='true' style={styles.fullScreenContainer}>
+            <ThemedText title='true'>Account</ThemedText>
             <Image source={user.picture}></Image>
-            <Text>Name: {user.name}</Text>
-            <Text>Nickname: {user.nickname}</Text>
-            <Text>Email: {user.email}</Text>
-            <Button 
-                title="Logout"
+            <ThemedText style={styles.settings}>
+                <ThemedText style={{fontWeight: 'bold', textAlign: 'left'}}>Name: </ThemedText>
+                {user.name}
+            </ThemedText>
+            <ThemedText style={styles.settings}>
+                <ThemedText style={{fontWeight: 'bold'}}>Nickname: </ThemedText>
+                {user.nickname}
+            </ThemedText>
+            <ThemedText style={styles.settings}>
+                <ThemedText style={{fontWeight: 'bold'}}>Email: </ThemedText>
+                {user.email}
+            </ThemedText>
+
+            <Spacer height='30' />
+
+            <Pressable 
+                style={({pressed}) => [
+                    styles.logoutButton,
+                    pressed && styles.pressedButton
+                ]}
                 onPress={logout}
-            />
+            >
+                <ThemedText style={styles.buttonText}>Logout</ThemedText>
+            </Pressable>
+
+            <Pressable 
+                style={{marginVertical: '15'}}
+                onPress={deleteUser}
+            >
+                <ThemedText style={styles.deleteAccountButton}>Delete Account</ThemedText>
+            </Pressable>
+
             {loading ? <ActivityIndicator size="large" /> : null}
-        </View>
+
+        </ThemedView>
     )
 }
 
@@ -24,8 +56,37 @@ export default Profile;
 const styles = StyleSheet.create({
     fullScreenContainer: {
         flex: 1,
-        backgroundColor: '#fff',
         alignItems: 'center',
-        justifyContent: 'center',
     },
+    settings: {
+        width: '100%',
+        paddingTop: '30',
+        paddingHorizontal: screenWidth * 0.1,
+        textAlign: 'left'
+    },
+    logoutButton: {
+        width: screenWidth * 0.8,
+        alignItems: "center",
+        paddingVertical: '15',
+        paddingHorizontal: '15',
+        borderRadius: 10,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
+        elevation: 4,
+        backgroundColor: '#d53c3cff'
+    },
+    pressedButton: {
+        backgroundColor: '#8d2626ff',
+        transform: [{scale: 0.97}]
+    },
+    buttonText: {
+        fontWeight: 'bold',
+        color: "white",
+    },
+    deleteAccountButton: {
+        color: 'red',
+        fontWeight: 'bold',
+    }
 })

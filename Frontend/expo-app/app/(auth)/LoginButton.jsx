@@ -1,23 +1,35 @@
-import { Button, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Dimensions } from 'react-native';
 import {useUser} from '../../hooks/useUser'
-import { useNavigation } from 'expo-router'
+import ThemedView from '../../components/ThemedView';
+import ThemedText from '../../components/ThemedText';
+import Spacer from '../../components/Spacer';
 
 const LoginButton = () => {
     const {login} = useUser();
 
     return (
-        <>
-            <Text style={styles.text}>Elre Project</Text>
-            <Text style={styles.text}>Welcome to the Path to Health App!</Text>
-            <Button
-                title="Login"
+        <ThemedView style={styles.fullScreenContainer} safe='true'>
+            <ThemedText title='true'>Elre Project</ThemedText>
+            <ThemedText style={styles.text}>Welcome to the Path to Health App!</ThemedText>
+
+            <Spacer />
+
+            <Pressable 
+                style={({pressed}) => [
+                    styles.loginButton,
+                    pressed && styles.pressedButton
+                ]}
                 onPress={login}
-            />
-        </>
+            >
+                <ThemedText style={styles.buttonText}>Login</ThemedText>
+            </Pressable>
+        </ThemedView>
     )
 }
 
 export default LoginButton;
+
+const {width: screenWidth} = Dimensions.get('window');
 
 const styles = StyleSheet.create({
     scrollContent: {
@@ -25,13 +37,34 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     text: {
-        fontSize: 20,
         marginVertical: 10,
     },
     fullScreenContainer: {
         flex: 1,
-        backgroundColor: '#fff',
+        width: '100%',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'center'
+    },
+    loginButton: {
+        width: screenWidth * 0.5,
+        alignItems: "center",
+        paddingVertical: '15',
+        paddingHorizontal: '15',
+        borderRadius: 10,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
+        elevation: 4,
+        backgroundColor: '#53a33aff'
+    }, 
+    pressedButton: {
+        backgroundColor: '#458033ff',
+        transform: [{scale: 0.97}]
+    },
+    buttonText: {
+        fontWeight: 'bold',
+        color: "white",
+        fontSize: '30'
     },
 })
