@@ -8,5 +8,7 @@ CREATE TABLE IF NOT EXISTS app.symptom_statistics(
     period_type TEXT CHECK(period_type IN ('daily', 'weekly', 'monthly')) NOT NULL,
     period_start DATE NOT NULL,
     period_end DATE NOT NULL,
-    last_updated TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    occurrence_count INT DEFAULT 0,
+    last_updated TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user_id, symptom_id, period_type, period_start)
 );

@@ -1,5 +1,5 @@
--- Add Data into app.symptom_statistics Table
-INSERT INTO app.symptom_statistics(
+-- Add Data into app.symptom_co_occurrence Table
+INSERT INTO app.symptom_co_occurrence(
     user_id, symptom_a_id, symptom_b_id, icd_a_code, icd_b_code, occurrence_count, period_type, period_start, period_end, last_updated
 )VALUES(
     1, 1, 2, 'R51', 'R07', 3, 'daily', '2025-10-20', '2025-10-20', NOW()
