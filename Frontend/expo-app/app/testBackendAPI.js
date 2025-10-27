@@ -9,7 +9,7 @@ export default function BackendAPI() {
   useEffect(() => {
     const fetchStatus = async () => {
       try {
-        const res = await fetch('http://api:5500/v1/healthz');
+        const res = await fetch('http://api:5500/v1/healthz'); // To get this to run, do 'http://localhost:5500/v1/healthz'. 
         const data = await res.json();
         setStatus(data.status || 'unknown');
       } catch (error) {
@@ -40,3 +40,4 @@ export default function BackendAPI() {
     </View>
   );
 }
+

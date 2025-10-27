@@ -11,7 +11,7 @@ def healthz():
 
 app.include_router(api_router)
 
-
+# If you need the connections below, uncomment lines 17 - 40. Then create a js react file to fetch the 'http://localhost:5500/'. This may not be needed.
 # app = FastAPI()
 
 # origins = [
