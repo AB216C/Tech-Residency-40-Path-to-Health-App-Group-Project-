@@ -13,7 +13,6 @@ def create_user(db: Session, payload: schemas.UserCreate) -> models.User:
 
     # Create the row with all required fields
     user = models.User(
-        username=payload.username,
         email=payload.email,
         first_name=payload.first_name,
         last_name=payload.last_name,

@@ -2,7 +2,6 @@ from pydantic import BaseModel, EmailStr
 from datetime import datetime
 
 class UserBase(BaseModel):
-    username: str
     email: EmailStr
     first_name: str
     last_name: str
