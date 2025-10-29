@@ -1,91 +1,131 @@
-from fastapi.params import Depends
-from typing_extensions import Annotated
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
-from starlette.responses import RedirectResponse
-from jose import ExpiredSignatureError, JWSError, JWTError, jwt, jws
+from pydantic import BaseModel, EmailStr
+from jose import jwt, jws, ExpiredSignatureError, JWSError, JWTError
 from jose.exceptions import JWTClaimsError
+from typing_extensions import Annotated
 import requests
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-jwks_endpoint = "https://dev-2siyddrbx6u3mzlq.us.auth0.com/.well-known/jwks.json"
+AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com"
+CLIENT_ID = "lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
+CLIENT_SECRET = "HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
+AUDIENCE = "https://apithreats.com/api/elre"
+REDIRECT_URI = "http://localhost:8000/docs"
 
-jwks = requests.get(jwks_endpoint).json()["keys"]
+JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
+jwks = requests.get(JWKS_URL).json().get("keys", [])
 
 security = HTTPBearer()
 
+# -------------------------------
+# Models - move to config.py?
+# -------------------------------
+class UserClaims(BaseModel):
+    sub: str
+    permissions: list[str] = []
 
+class UserRegister(BaseModel):
+    email: EmailStr
+
+# -------------------------------
+# Auth0 Helpers
+# -------------------------------
 def find_public_key(kid):
     for key in jwks:
-        if key["kid"] == kid:
+        if key.get("kid") == kid:
             return key
+    raise HTTPException(status_code=401, detail="Invalid token header")
 
 def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]):
-    try: 
-        unverified_token = jws.get_unverified_header(credentials.credentials)
-        public_key = find_public_key(unverified_token["kid"])
+    try:
+        unverified_header = jws.get_unverified_header(credentials.credentials)
+        public_key = find_public_key(unverified_header["kid"])
         token_payload = jwt.decode(
             token=credentials.credentials,
             key=public_key,
-            audience="https://apithreats.com/api/elre",
-            algorithms="RS256", 
-    )
-        return UserClaims(
-            sub=token_payload["sub"], 
-            permissions=token_payload["permissions"]
-    )
-    except (
-        ExpiredSignatureError, 
-        JWTClaimsError,
-        JWSError,
-        JWTError,
-    ) as error:
-        return HTTPException(status_code=401, detail=str(error))
+            audience=AUDIENCE,
+            algorithms=["RS256"]
+        )
+        return UserClaims(sub=token_payload["sub"], permissions=token_payload.get("permissions", []))
+    except (ExpiredSignatureError, JWTClaimsError, JWSError, JWTError) as e:
+        raise HTTPException(status_code=401, detail=str(e))
 
-class UserClaims(BaseModel):
-    sub: str
-    permissions: list[str]
-
-    
+# -------------------------------
+# Routes
+# -------------------------------
 @router.get("/protected")
 def protected(user_claims: UserClaims = Depends(validate_token)):
     return user_claims
 
+@router.post("/register")
+def register_user(user: UserRegister):
+    """
+    Start passwordless (magic link) flow using Auth0 passwordless/start endpoint.
+    """
+    url = f"https://{AUTH0_DOMAIN}/passwordless/start"
+    payload = {
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "connection": "email",
+        "email": user.email,
+        "send": "link"
+    }
+    headers = {"content-type": "application/json"}
+
+    try:
+        res = requests.post(url, json=payload, headers=headers, timeout=10)
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail=f"Error contacting Auth0: {exc}")
+
+    if res.status_code != 200:
+        print("DEBUG: Auth0 response:", res.status_code, res.text)
+        try:
+            detail = res.json()
+        except ValueError:
+            detail = res.text
+        raise HTTPException(status_code=res.status_code, detail=detail)
+
+    return {"message": f"Magic link sent to {user.email}"}
+
 @router.get("/login")
 def login():
     return RedirectResponse(
-        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/authorize"
-        "?response_type=code"
-        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
-        "&redirect_uri=http://localhost:8000/docs"
-        "&scope=offline_access openid profile email"
-        "&audience=https://apithreats.com/api/elre"
+        f"https://{AUTH0_DOMAIN}/authorize"
+        f"?response_type=code"
+        f"&client_id={CLIENT_ID}"
+        f"&redirect_uri={REDIRECT_URI}"
+        f"&scope=openid profile email"
+        f"&audience={AUDIENCE}"
     )
+
+@router.get("/token")
+def get_access_token(code: str):
+    """
+    Exchange authorization code for access token.
+    """
+    url = f"https://{AUTH0_DOMAIN}/oauth/token"
+    payload = {
+        "grant_type": "authorization_code",
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "code": code,
+        "redirect_uri": REDIRECT_URI
+    }
+    headers = {"content-type": "application/x-www-form-urlencoded"}
+
+    response = requests.post(url, data=payload, headers=headers)
+    if response.status_code != 200:
+        raise HTTPException(status_code=response.status_code, detail=response.json())
+
+    return response.json()
 
 @router.get("/logout")
 def logout():
     return RedirectResponse(
-        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/logout"
-        "?returnTo=http://localhost:8000/docs"
-        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
+        f"https://{AUTH0_DOMAIN}/v2/logout"
+        f"?returnTo={REDIRECT_URI}"
+        f"&client_id={CLIENT_ID}"
     )
-   
-@router.get("/token")
-def get_access_token(code: str):
-    payload = (
-        "grant_type=authorization_code"
-        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
-        "&client_secret=HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
-        f"&code={code}"
-        f"&redirect_uri=http://localhost:8000/docs"
-    )
-    
-    headers = {"content-type": "application/x-www-form-urlencoded"}
-    response = requests.post(
-        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/oauth/token",
-        payload,
-        headers=headers
-    )
-    return response.json()
