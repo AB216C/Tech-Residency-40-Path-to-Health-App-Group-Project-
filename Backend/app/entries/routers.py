@@ -1,42 +1,73 @@
-from fastapi import APIRouter, Depends, HTTPException
+# app/entries/router.py
+
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import List
-from datetime import datetime
 
 from app.api.deps import get_db
-from app.entries.schemas import EntryCreate, EntryOut
+from app.entries.schemas import EntryCreate, EntryOut, EntryUpdate
+from app.entries import service  # ✅ Use your service layer now
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 
-# temporary in-memory store until DB models are added
-_ENTRIES: dict[str, dict] = {}
 
-def _new_id() -> str:
-    return f"ent_{len(_ENTRIES) + 1}"
-
+# GET /entries
 @router.get("", response_model=List[EntryOut])
 def list_entries(db: Session = Depends(get_db)):
-    return [EntryOut(**v) for v in _ENTRIES.values() if not v.get("deleted_at")]
+    """
+    Retrieve all entries that are not deleted.
+    Delegates logic to the service layer, which enforces filtering and ownership.
+    """
+    return service.list_entries(db)
 
-@router.post("", response_model=EntryOut, status_code=201)
+# POST /entries
+@router.post("", response_model=EntryOut, status_code=status.HTTP_201_CREATED)
 def create_entry(body: EntryCreate, db: Session = Depends(get_db)):
-    ent_id = _new_id()
-    rec = {
-        "id": ent_id,
-        "user_id": "usr_1",  # replace with authenticated user later
-        "captured_at": (body.captured_at or datetime.utcnow()).isoformat(),
-        "text": body.text or "",
-        "lang": body.lang or "en",
-        "deleted_at": None,
-    }
-    _ENTRIES[ent_id] = rec
-    return EntryOut(**rec)
+    """
+    Create a new entry.
 
+    - Uses defaults for text/lang/captured_at if not provided.
+    - Service layer handles validation and data persistence.
+    """
+    return service.create_entry(db, body)
+
+
+# GET /entries/{entry_id}
 @router.get("/{entry_id}", response_model=EntryOut)
 def get_entry(entry_id: str, db: Session = Depends(get_db)):
-    rec = _ENTRIES.get(entry_id)
-    if not rec:
-        raise HTTPException(status_code=404, detail="Entry not found")
-    if rec.get("deleted_at"):
-        raise HTTPException(status_code=410, detail="Entry deleted")
-    return EntryOut(**rec)
+    """
+    Retrieve a single entry by its ID.
+
+    - Raises 404 if not found.
+    - Raises 410 if entry has been soft-deleted.
+    - Raises 403 if user does not own the entry.
+    """
+    return service.get_entry(db, entry_id)
+
+
+# PUT /entries/{entry_id}
+@router.put("/{entry_id}", response_model=EntryOut)
+def update_entry(entry_id: str, body: EntryUpdate, db: Session = Depends(get_db)):
+    """
+    Update an existing entry.
+
+    - Raises 400 if no fields are provided.
+    - Validates existence, deletion status, and ownership.
+    - Returns the updated record.
+    """
+    return service.update_entry(db, entry_id, body)
+
+
+# DELETE /entries/{entry_id}
+@router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_entry(entry_id: str, db: Session = Depends(get_db)):
+    """
+    Soft delete an entry.
+
+    - Marks deleted_at timestamp instead of fully removing.
+    - Idempotent: deleting again does not raise an error.
+    - Returns HTTP 204 (no content).
+    """
+    service.delete_entry(db, entry_id)
+    return
+
