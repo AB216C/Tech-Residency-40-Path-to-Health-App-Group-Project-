@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.users import schemas, service
 
-router = APIRouter(prefix="/users", tags=["users"])  # 👈 NOT /v1/users
+router = APIRouter(prefix="/users", tags=["users"])  # NOT /v1/users
 
 @router.post("", response_model=schemas.User, status_code=201)
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):

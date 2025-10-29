@@ -1,9 +1,6 @@
 from sqlalchemy.orm import Session
 from app.users import models
 
-def get_by_username(db: Session, username: str) -> models.User | None:
-    return db.query(models.User).filter(models.User.username == username).first()
-
 def get_by_email(db: Session, email: str) -> models.User | None:
     return db.query(models.User).filter(models.User.email == email).first()
 
