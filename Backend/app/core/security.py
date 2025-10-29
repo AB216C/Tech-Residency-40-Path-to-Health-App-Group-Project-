@@ -1,69 +1,91 @@
-from fastapi import FastAPI, Request, HTTPException, Depends
-from fastapi.middleware.cors import CORSMiddleware
-from app.core.config import settings
-from jose import jwt
-from urllib.request import urlopen
-import json
+from fastapi.params import Depends
+from typing_extensions import Annotated
+from fastapi import APIRouter, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
+from starlette.responses import RedirectResponse
+from jose import ExpiredSignatureError, JWSError, JWTError, jwt, jws
+from jose.exceptions import JWTClaimsError
+import requests
 
-app = FastAPI(title=settings.app_name)
+router = APIRouter(prefix="/auth", tags=["auth"])
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Adjust for frontend domain
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+jwks_endpoint = "https://dev-2siyddrbx6u3mzlq.us.auth0.com/.well-known/jwks.json"
 
-# Auth0 configuration
-AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com" 
-API_IDENTIFIER = "elre-health-app"
-ALGORITHMS = ["RS256"] 
+jwks = requests.get(jwks_endpoint).json()["keys"]
 
-def verify_token(token: str):
-    jsonurl = urlopen(f"https://{AUTH0_DOMAIN}/.well-known/jwks.json")
-    jwks = json.loads(jsonurl.read())
-    unverified_header = jwt.get_unverified_header(token)
+security = HTTPBearer()
 
-    rsa_key = {}
-    for key in jwks["keys"]:
-        if key["kid"] == unverified_header["kid"]:
-            rsa_key = {
-                "kty": key["kty"],
-                "kid": key["kid"],
-                "use": key["use"],
-                "n": key["n"],
-                "e": key["e"],
-            }
 
-    if rsa_key:
-        try:
-            payload = jwt.decode(
-                token,
-                rsa_key,
-                algorithms=ALGORITHMS,
-                audience=API_IDENTIFIER,
-                issuer=f"https://{AUTH0_DOMAIN}/",
-            )
-            return payload
-        except jwt.ExpiredSignatureError:
-            raise HTTPException(status_code=401, detail="Token is expired.")
-        except jwt.JWTClaimsError:
-            raise HTTPException(status_code=401, detail="Incorrect claims. Check audience and issuer.")
-        except Exception:
-            raise HTTPException(status_code=401, detail="Unable to parse authentication token.")
-    raise HTTPException(status_code=401, detail="No matching RSA key found.")
+def find_public_key(kid):
+    for key in jwks:
+        if key["kid"] == kid:
+            return key
 
-async def token_required(request: Request):
-    auth_header = request.headers.get("Authorization")
-    if not auth_header:
-        raise HTTPException(status_code=401, detail="Authorization header missing")
-    if "bearer" not in auth_header:
-        raise HTTPException(status_code=401, detail="Bearer token missing")
+def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]):
+    try: 
+        unverified_token = jws.get_unverified_header(credentials.credentials)
+        public_key = find_public_key(unverified_token["kid"])
+        token_payload = jwt.decode(
+            token=credentials.credentials,
+            key=public_key,
+            audience="https://apithreats.com/api/elre",
+            algorithms="RS256", 
+    )
+        return UserClaims(
+            sub=token_payload["sub"], 
+            permissions=token_payload["permissions"]
+    )
+    except (
+        ExpiredSignatureError, 
+        JWTClaimsError,
+        JWSError,
+        JWTError,
+    ) as error:
+        return HTTPException(status_code=401, detail=str(error))
 
-    parts = auth_header.split()
-    if len(parts) != 2 or parts[0].lower() != "bearer":
-        raise HTTPException(status_code=401, detail="Invalid authorization format")
+class UserClaims(BaseModel):
+    sub: str
+    permissions: list[str]
 
-    token = parts[1]
-    return verify_token(token)
+    
+@router.get("/protected")
+def protected(user_claims: UserClaims = Depends(validate_token)):
+    return user_claims
+
+@router.get("/login")
+def login():
+    return RedirectResponse(
+        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/authorize"
+        "?response_type=code"
+        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
+        "&redirect_uri=http://localhost:8000/docs"
+        "&scope=offline_access openid profile email"
+        "&audience=https://apithreats.com/api/elre"
+    )
+
+@router.get("/logout")
+def logout():
+    return RedirectResponse(
+        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/logout"
+        "?returnTo=http://localhost:8000/docs"
+        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
+    )
+   
+@router.get("/token")
+def get_access_token(code: str):
+    payload = (
+        "grant_type=authorization_code"
+        "&client_id=lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
+        "&client_secret=HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
+        f"&code={code}"
+        f"&redirect_uri=http://localhost:8000/docs"
+    )
+    
+    headers = {"content-type": "application/x-www-form-urlencoded"}
+    response = requests.post(
+        "https://dev-2siyddrbx6u3mzlq.us.auth0.com/oauth/token",
+        payload,
+        headers=headers
+    )
+    return response.json()
