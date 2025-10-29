@@ -5,3 +5,8 @@ Frontend/.env
 
 
 .DS_Store
+
+
+.env
+*/.env
+Backend/app/db/.env

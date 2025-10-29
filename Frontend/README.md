@@ -6,7 +6,6 @@
 
 https://www.docker.com/products/docker-desktop
 
-
 # Next, Open terminal
 
 1. Check docker version
@@ -49,3 +48,23 @@ https://www.docker.com/products/docker-desktop
     - Then click the PR link in the terminal to create the PR on GitHub (include description of changes)
     - Have someone check the changes and merge the branch to the dev branch
     - Github should then say it is safe to delete the feature branch, delete the feature branch
+
+
+ BackendAPI:http://localhost:5500/v1/healthz
+
+ To finalize CREATING BACKEND AND FRONT END CONNECTION, THE FOLLOWING STEPS WERE FOLLOWED:
+
+Find your local IP address
+
+# Run this in your terminal:
+
+ifconfig | grep inet
+
+# IN THE TERMINAL WE GET THIS ID:
+
+192.168.1.100
+
+# CHANGED THE BACKEND API:
+
+FROM: http://localhost:5500/v1/healthz  
+TO: 'http://192.168.1.100:5500/v1/healthz'
