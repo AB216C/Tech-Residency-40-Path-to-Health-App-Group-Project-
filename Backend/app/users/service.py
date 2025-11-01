@@ -6,8 +6,6 @@ from app.users import repository, schemas, models
 
 def create_user(db: Session, payload: schemas.UserCreate) -> models.User:
     # Pre-checks (good UX; still race-safe thanks to try/except below)
-    if repository.get_by_username(db, payload.username):
-        raise HTTPException(status_code=409, detail="Username already exists")
     if repository.get_by_email(db, payload.email):
         raise HTTPException(status_code=409, detail="Email already exists")
 
