@@ -13,7 +13,7 @@ AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com"
 CLIENT_ID = "lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
 CLIENT_SECRET = "HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
 AUDIENCE = "https://apithreats.com/api/elre"
-REDIRECT_URI = "http://localhost:8000/docs"
+REDIRECT_URI = "http://localhost:19000/docs"
 
 JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
 jwks = requests.get(JWKS_URL).json().get("keys", [])
@@ -62,9 +62,6 @@ def protected(user_claims: UserClaims = Depends(validate_token)):
 
 @router.post("/register")
 def register_user(user: UserRegister):
-    """
-    Start passwordless (magic link) flow using Auth0 passwordless/start endpoint.
-    """
     url = f"https://{AUTH0_DOMAIN}/passwordless/start"
     payload = {
         "client_id": CLIENT_ID,
@@ -125,7 +122,7 @@ def get_access_token(code: str):
 @router.get("/logout")
 def logout():
     return RedirectResponse(
-        f"https://{AUTH0_DOMAIN}/v2/logout"
+        f"https://{AUTH0_DOMAIN}/logout"
         f"?returnTo={REDIRECT_URI}"
         f"&client_id={CLIENT_ID}"
     )
