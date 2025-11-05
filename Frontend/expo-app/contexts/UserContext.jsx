@@ -2,6 +2,7 @@ import {createContext, useState, useEffect} from 'react';
 import { makeRedirectUri, useAuthRequest, useAutoDiscovery, exchangeCodeAsync } from 'expo-auth-session';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 
 export const UserContext = createContext();
 
@@ -10,6 +11,8 @@ export const UserProvider = ({children}) => {
     const [authChecked, setAuthChecked] = useState(false);
     const [tokenUsed, setTokenUsed] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const isWeb = Platform.OS === 'web';
 
     // Edit these variables and the callback URIs in Auth0 when we have the Auth0 setup.
     // These use a test app on Auth0
@@ -22,6 +25,8 @@ export const UserProvider = ({children}) => {
         useProxy: true,
         path: 'auth'
     });
+
+    console.log(redirectUri)
 
     const [request, response, promptAsync] = useAuthRequest(
         {
@@ -81,7 +86,29 @@ export const UserProvider = ({children}) => {
     }
 
     const getAccessToken = async (code) => {
+        // try {
+        //     console.log(code);
+        //     const response = await fetch('http://localhost:5500/v1/healthz', { method: "GET"});
+        //     console.log(response);
+        //     const accessTokenRes = await fetch(`http://localhost:5500/v1/auth/token?code=${code}`, { method: 'GET'});
+            
+        //     if (accessTokenRes.ok) {
+        //         const accessTokenJSON = await accessTokenRes.json();
+        //         console.log(accessTokenRes);
+        //         await SecureStore.setItemAsync("accessToken", accessTokenJSON.access_token);
+        //         await SecureStore.setItemAsync("idToken", tokenResult.idToken);
+
+        //         const parsedUser = parseJwt(tokenResult.idToken);
+        //         setUser(parsedUser);
+        //     }
+            
+        // } catch (error) {
+        //     console.error("Token exhange failed: ", error);
+        // }
+
         try {
+            const response = await fetch('http://localhost:5500/v1/healthz', { method: "GET"});
+            console.log(response);
             const tokenResult = await exchangeCodeAsync(
                 {
                     clientId: clientId,
@@ -92,10 +119,11 @@ export const UserProvider = ({children}) => {
                 },
                 discovery
             )
-
-            await SecureStore.setItemAsync("accessToken", tokenResult.accessToken);
-            await SecureStore.setItemAsync("idToken", tokenResult.idToken);
-
+            if (!isWeb) {
+                await SecureStore.setItemAsync("accessToken", tokenResult.accessToken);
+                await SecureStore.setItemAsync("idToken", tokenResult.idToken);
+            }
+            
             const parsedUser = parseJwt(tokenResult.idToken);
             setUser(parsedUser);
         } catch (error) {
@@ -127,18 +155,13 @@ export const UserProvider = ({children}) => {
                 
             // }
 
-            await SecureStore.deleteItemAsync("accessToken");
-            await SecureStore.deleteItemAsync("idToken");
-
-            const accessToken = await SecureStore.getItemAsync("accessToken");
-            const idToken = await SecureStore.getItemAsync("idToken")
-
-            if (!accessToken && !idToken) {
-                setUser(null);
-                console.log("Successfully logged out!");
-            } else {
-                throw new error("Error deleting tokens")
+            if (!isWeb) {
+                await SecureStore.deleteItemAsync("accessToken");
+                await SecureStore.deleteItemAsync("idToken");
             }
+
+            setUser(null);
+            console.log("Successfully logged out!");
             setLoading(false);
         } catch (error) {
             console.error("Error logging out: ", error)

@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     loginButton: {
         width: screenWidth * 0.5,
         alignItems: "center",
-        paddingVertical: '15',
-        paddingHorizontal: '15',
+        paddingVertical: 15,
+        paddingHorizontal: 15,
         borderRadius: 10,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
     buttonText: {
         fontWeight: 'bold',
         color: "white",
-        fontSize: '30'
+        fontSize: 30
     },
 })
