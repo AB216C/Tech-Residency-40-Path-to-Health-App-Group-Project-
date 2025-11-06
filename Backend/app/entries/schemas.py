@@ -14,3 +14,11 @@ class EntryOut(BaseModel):
     text: Optional[str] = None
     lang: Optional[str] = None
     deleted_at: Optional[str] = None
+
+class EntryUpdate(BaseModel):
+    text: Optional[str] = None
+    captured_at: Optional[datetime] = None
+    lang: Optional[str] = None
+
+    class Config:
+        orm_mode = True
