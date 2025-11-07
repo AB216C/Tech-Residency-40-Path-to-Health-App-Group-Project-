@@ -28,8 +28,6 @@ const Index = () => {
             <View style={styles.fullScreenContainer}>
                 <LoginButton/>
                 <Spacer />
-                <Text>Mock API testing:</Text>
-                <MockAPI/>
                 <BackendAPI/>
             </View>
         </ScrollView>
