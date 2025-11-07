@@ -9,7 +9,7 @@ export default function BackendAPI() {
   useEffect(() => {
     const fetchStatus = async () => {
       try {
-        const res = await fetch('http://localhost:5500/v1/healthz'); // To get this to run, do 'http://localhost:5500/v1/healthz' or 'http://192.168.1.100:5500/v1/healthz'
+        const res = await fetch('http://10.0.2.2:5500/v1/healthz'); // To get this to run, do 'http://localhost:5500/v1/healthz' for web or 'http://10.0.2.2:5500/v1/healthz' for android emulator
         const data = await res.json();
         setStatus(data.status || 'unknown');
       } catch (error) {

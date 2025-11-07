@@ -22,7 +22,6 @@ export const UserProvider = ({children}) => {
     const discovery = useAutoDiscovery(domain);
     const redirectUri = makeRedirectUri({
         scheme: 'com.elre.expoapp',
-        useProxy: true,
         path: 'auth'
     });
 
@@ -107,7 +106,7 @@ export const UserProvider = ({children}) => {
         // }
 
         try {
-            const response = await fetch('http://localhost:5500/v1/healthz', { method: "GET"});
+            const response = await fetch('http://10.0.2.2:5500/v1/healthz', { method: "GET"});
             console.log(response);
             const tokenResult = await exchangeCodeAsync(
                 {
