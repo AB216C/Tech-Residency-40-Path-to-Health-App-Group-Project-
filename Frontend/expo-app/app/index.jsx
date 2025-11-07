@@ -9,7 +9,6 @@ import { useUser } from '../hooks/useUser.js';
 import MockAPI from './mockAPI.js';
 import BackendAPI from './testBackendAPI.js';
 import Spacer from '../components/Spacer.jsx';
-import UsersScreen from './usersScreen.js';
 
 // Important for auth0 to work
 WebBrowser.maybeCompleteAuthSession();
@@ -32,7 +31,6 @@ const Index = () => {
                 <Text>Mock API testing:</Text>
                 <MockAPI/>
                 <BackendAPI/>
-                <UsersScreen/>
             </View>
         </ScrollView>
     );
