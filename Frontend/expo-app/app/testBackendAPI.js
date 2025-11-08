@@ -1,66 +1,76 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-export default function BackendAPI() {
+export default function TestBackendAPI() {
   const [status, setStatus] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const res = await fetch('http://10.0.2.2:5500/v1/healthz');
-        const data = await res.json();
-        setStatus(data.status || 'unknown');
-      } catch (error) {
-        console.error('Error fetching API health:', error);
-        setStatus('error');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStatus();
-  }, []);
+  const checkAPI = async () => {
+    setLoading(true);
+    setStatus('');
 
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" />
-        <Text>Checking server status...</Text>
-      </View>
-    );
-  }
+    try {
+      const res = await fetch('http://10.0.2.2:5500/v1/healthz');
+      const data = await res.json();
+      setStatus(data.status || 'unknown');
+    } catch (error) {
+      console.error('Error fetching API health:', error);
+      setStatus('error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <View style={styles.content1}>
-      <Text style={styles.header}>API Health Check</Text>
-      <Text style={styles.status}>
-        Status: {status === 'ok' ? '🟢 Server is running fine' : '❌ Server issue'}
-      </Text>
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.button} onPress={checkAPI}>
+        <Text style={styles.buttonText}>Check API Status</Text>
+      </TouchableOpacity>
+
+      {loading && (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" />
+          <Text>Checking server...</Text>
+        </View>
+      )}
+
+      {!loading && status !== '' && (
+        <Text style={styles.status}>
+          {status === 'ok' ? '🟢 Server is running fine' : '❌ Server issue'}
+        </Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content1: {
-    flex: 1,
-    padding: 30,
-    marginBottom: 40,
+  container: {
+    width: '100%',
+    alignItems: 'center',
+    padding: 20,
   },
-  header: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 10,
+  button: {
+    backgroundColor: '#09098f',
+    padding: 15,
+    borderRadius: 10,
+    width: '80%',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
   status: {
-    padding: 10,
+    padding: 12,
     backgroundColor: '#f1f1f1',
-    marginBottom: 10,
     borderRadius: 8,
+    marginTop: 10,
+    fontSize: 16,
   },
   center: {
-    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 20,
+    marginTop: 10,
   },
 });

@@ -6,7 +6,6 @@ import { useEffect } from 'react';
 import LoginButton from './(auth)/LoginButton.jsx';
 import { useUser } from '../hooks/useUser.js';
 
-import MockAPI from './mockAPI.js';
 import BackendAPI from './testBackendAPI.js';
 import Spacer from '../components/Spacer.jsx';
 

@@ -11,7 +11,7 @@ const LoginButton = () => {
         <ThemedView style={styles.fullScreenContainer} safe='true'>
             <ThemedText title='true'>Elre Project</ThemedText>
             <ThemedText style={styles.text}>Welcome to the Path to Health App!</ThemedText>
-
+            <ThemedText style={styles.subtitle}>Please log in to access your app features</ThemedText>
             <Spacer />
 
             <Pressable 
@@ -66,5 +66,11 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: "white",
         fontSize: 30
+    },
+    subtitle: {
+        fontSize: 16,
+        color: '#475569',
+        textAlign: 'center',
+        marginBottom: 40,
     },
 })
