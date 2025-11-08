@@ -76,7 +76,7 @@ const UsersPage = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>👥 User Management</Text>
+      <Text style={styles.title}>User Management</Text>
       <Text style={styles.subtitle}>Manage, edit, or remove users from the system.</Text>
 
       <FlatList
