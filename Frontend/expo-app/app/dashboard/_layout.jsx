@@ -53,11 +53,11 @@ const DashboardLayout = () => {
                 />
                 <Tabs.Screen 
                     name='input/TextInput'
-                    options={{href: null}}
+                    options={{href: null, headerShown: false}}
                 />
                 <Tabs.Screen 
                     name='input/VoiceInput'
-                    options={{href: null}}
+                    options={{href: null, headerShown: false}}
                 />
             </Tabs>
         </UserOnly>
