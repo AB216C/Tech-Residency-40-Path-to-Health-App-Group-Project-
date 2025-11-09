@@ -13,7 +13,7 @@ AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com"
 CLIENT_ID = "lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
 CLIENT_SECRET = "HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
 AUDIENCE = "https://apithreats.com/api/elre"
-REDIRECT_URI = "http://localhost:8000/docs"
+REDIRECT_URI = "com.elre.expoapp:///" # "http://10.0.2.2:8000/docs"
 
 JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
 jwks = requests.get(JWKS_URL).json().get("keys", [])
