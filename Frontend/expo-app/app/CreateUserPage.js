@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator
+} from 'react-native';
 import { useRouter } from 'expo-router';
 
 export default function CreateUserPage() {
   const router = useRouter();
 
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
   const createUser = async () => {
-    if (!fullName || !email || !password) {
-      setMessage("Full name, email, and password are required.");
+    if (!firstName || !lastName || !email) {
+      setMessage("First name, last name, and email are required.");
       return;
     }
 
@@ -26,19 +33,26 @@ export default function CreateUserPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          full_name: fullName,
-          email: email,
-          password: password
+          first_name: firstName,
+          last_name: lastName,
+          email: email
         })
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.detail || "Failed to create user.");
+        // Handle structured FastAPI validation errors
+        if (Array.isArray(data.detail)) {
+          setMessage(data.detail[0]?.msg || "Failed to create user.");
+        } else if (typeof data.detail === "string") {
+          setMessage(data.detail);
+        } else {
+          setMessage("Failed to create user.");
+        }
       } else {
-        setMessage("User created successfully.");
-        setTimeout(() => router.back(), 800);
+        setMessage("  User created successfully!");
+        setTimeout(() => router.back(), 1000);
       }
     } catch (err) {
       setMessage("Unexpected error occurred.");
@@ -53,9 +67,16 @@ export default function CreateUserPage() {
 
       <TextInput
         style={styles.input}
-        placeholder="Full Name"
-        value={fullName}
-        onChangeText={setFullName}
+        placeholder="First Name"
+        value={firstName}
+        onChangeText={setFirstName}
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Last Name"
+        value={lastName}
+        onChangeText={setLastName}
       />
 
       <TextInput
@@ -65,14 +86,6 @@ export default function CreateUserPage() {
         autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
       />
 
       <TouchableOpacity style={styles.button} onPress={createUser}>
@@ -86,7 +99,11 @@ export default function CreateUserPage() {
       )}
 
       {message !== "" && (
-        <Text style={styles.message}>{message}</Text>
+        <Text style={styles.message}>
+          {typeof message === "object"
+            ? JSON.stringify(message)
+            : message}
+        </Text>
       )}
     </View>
   );
@@ -98,13 +115,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     flex: 1
   },
-
   header: {
     fontSize: 26,
     fontWeight: "700",
     marginBottom: 25
   },
-
   input: {
     borderWidth: 1,
     borderColor: "#ddd",
@@ -112,26 +127,22 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 15
   },
-
   button: {
     backgroundColor: "#1e40af",
     paddingVertical: 15,
     borderRadius: 10,
     alignItems: "center"
   },
-
   buttonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600"
   },
-
   message: {
     marginTop: 20,
     fontSize: 16,
     color: "#333"
   },
-
   center: {
     marginTop: 15,
     alignItems: "center"
