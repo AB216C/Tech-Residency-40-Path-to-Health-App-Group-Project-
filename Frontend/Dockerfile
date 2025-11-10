@@ -15,11 +15,13 @@ RUN npm install
 COPY expo-app/ .
 
 # Expose Expo ports
-EXPOSE 19000 19001 19002 
+EXPOSE 19000 19001 19002 19006
 
 # Ensure DevTools are reachable from all hosts
 ENV EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
 ENV REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
+ENV HOME=/app
 
-# Default command (tunnel = works on all networks)
-CMD ["npx", "expo", "start", "--tunnel"]
+RUN mkdir -p /app/.config/ngrok && mkdir -p /app/.expo
+
+CMD ["npx", "expo", "start", "--lan","--web","--port","19000"]

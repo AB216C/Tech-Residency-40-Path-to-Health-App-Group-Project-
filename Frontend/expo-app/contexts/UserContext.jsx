@@ -1,41 +1,25 @@
 import {createContext, useState, useEffect} from 'react';
-import { makeRedirectUri, useAuthRequest, useAutoDiscovery, exchangeCodeAsync } from 'expo-auth-session';
+import { makeRedirectUri } from 'expo-auth-session';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
+import * as Linking from "expo-linking";
 
 export const UserContext = createContext();
 
 export const UserProvider = ({children}) => {
     const [user, setUser] = useState(null);
     const [authChecked, setAuthChecked] = useState(false);
-    const [tokenUsed, setTokenUsed] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    // Edit these variables and the callback URIs in Auth0 when we have the Auth0 setup.
-    // These use a test app on Auth0
-    const clientId = 'TYFLxLNDGIo7NpgCeU4MxPV6YUfN0G6j';
-    const domain = 'https://dev-2c30io1f7cuibwi7.us.auth0.com'
-    const returnTo = encodeURIComponent("exp://u6ouo74-anonymous-19000.exp.direct");
-    const discovery = useAutoDiscovery(domain);
+    const isWeb = Platform.OS === 'web';
+
     const redirectUri = makeRedirectUri({
         scheme: 'com.elre.expoapp',
-        useProxy: true,
-        path: 'auth'
+        path: '/'
     });
 
-    const [request, response, promptAsync] = useAuthRequest(
-        {
-            clientId: clientId,
-            scopes: ['openid', 'profile', 'email'],
-            redirectUri: redirectUri,
-            responseType: "code",
-            extraParams: {
-                prompt: 'login' // force login after logout, logout link not logging user out of Auth0??
-            }
-        },
-        discovery
-    )
-
+    // For getting user data (edit in the future with backend endpoints)
     const parseJwt = (token) => {
         try {
             const base64Url = token.split('.')[1];
@@ -75,70 +59,60 @@ export const UserProvider = ({children}) => {
     }, [])
 
     // LOGIN
-    const login = () => {
-        setTokenUsed(false);
-        promptAsync({ useProxy: true });
+    const login = async () => {
+        try {
+            setLoading(true);
+            const result = await WebBrowser.openAuthSessionAsync(
+                "http://10.0.2.2:5500/v1/auth/login",
+                redirectUri
+            );
+
+            if (result.type === "success" && result.url) {
+                const { queryParams } = Linking.parse(result.url);
+                const code = queryParams?.code;
+
+                if (code) {
+                    const r = await getAccessToken(code);
+                }
+            }
+            setLoading(false);
+        } catch (error) {
+            console.error("Login error: ", error)
+        }
+        
     }
 
     const getAccessToken = async (code) => {
         try {
-            const tokenResult = await exchangeCodeAsync(
-                {
-                    clientId: clientId,
-                    code,
-                    scopes: ['openid', 'profile', 'email'],
-                    redirectUri: redirectUri,
-                    extraParams: { code_verifier: request.codeVerifier },
-                },
-                discovery
-            )
+            const accessTokenRes = await fetch(`http://10.0.2.2:5500/v1/auth/token?code=${code}`, { method: 'GET'});
+            
+            if (accessTokenRes.ok) {
+                const accessTokenJSON = await accessTokenRes.json();
+                await SecureStore.setItemAsync("accessToken", accessTokenJSON.access_token);
+                await SecureStore.setItemAsync("idToken", accessTokenJSON.id_token);
 
-            await SecureStore.setItemAsync("accessToken", tokenResult.accessToken);
-            await SecureStore.setItemAsync("idToken", tokenResult.idToken);
-
-            const parsedUser = parseJwt(tokenResult.idToken);
-            setUser(parsedUser);
+                const parsedUser = parseJwt(accessTokenJSON.id_token);
+                setUser(parsedUser);
+            }
+            
         } catch (error) {
-            console.error("Token exhange failed: ", error)
+            console.error("Token exhange failed: ", error);
         }
     }
-
-    useEffect(() => {
-        if (response?.type === 'success' && response.params?.code && !tokenUsed) {
-            getAccessToken(response.params.code)
-            setTokenUsed(true);
-        } else if (response?.type === 'error') {
-            console.error('auth error: ', response.params.error)
-        }
-    }, [response])
-
 
     // LOGOUT
     const logout = async () => {
         setLoading(true);
         try {
-            // // How to logout of Auth0? is it necessary...
+            await fetch(("http://10.0.2.2:5500/v1/auth/logout"), {method: 'GET'});
 
-            // const logoutUrl = `${domain}/v2/logout?client_id=${clientId}&returnTo=${returnTo}`;
-
-            // const res = await WebBrowser.openBrowserAsync(logoutUrl);
-            // console.log(res);
-            // if(res.type !== "cancel") {
-                
-            // }
-
-            await SecureStore.deleteItemAsync("accessToken");
-            await SecureStore.deleteItemAsync("idToken");
-
-            const accessToken = await SecureStore.getItemAsync("accessToken");
-            const idToken = await SecureStore.getItemAsync("idToken")
-
-            if (!accessToken && !idToken) {
-                setUser(null);
-                console.log("Successfully logged out!");
-            } else {
-                throw new error("Error deleting tokens")
+            if (!isWeb) {
+                await SecureStore.deleteItemAsync("accessToken");
+                await SecureStore.deleteItemAsync("idToken");
             }
+
+            setUser(null);
+            console.log("Successfully logged out!");
             setLoading(false);
         } catch (error) {
             console.error("Error logging out: ", error)
@@ -158,8 +132,6 @@ export const UserProvider = ({children}) => {
             setLoading(false);
         }
     }
-
-    console.log("external user: ", user);
 
     return (
         <UserContext.Provider value={{user, authChecked, login, logout, deleteUser, loading}}>
