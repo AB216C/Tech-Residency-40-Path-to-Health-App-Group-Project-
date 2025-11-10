@@ -9,7 +9,7 @@ import ThemedView from '../components/ThemedView.jsx';
 
 WebBrowser.maybeCompleteAuthSession();
 
-const Index = () => {
+export default function Index () {
     const {user, authChecked, loading} = useUser();
     const router = useRouter();
 
@@ -37,16 +37,6 @@ const Index = () => {
 
       <Spacer />
 
-      <BackendAPI/>
-
-
-      {/* Navigation Button to Users Page */}
-      <TouchableOpacity
-        style={styles.manageButton}
-        onPress={() => router.push('/users')}
-      >
-        <Text style={styles.manageText}>User Management</Text>
-      </TouchableOpacity>
     </View>
   );
 }

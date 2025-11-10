@@ -73,7 +73,7 @@ https://www.docker.com/products/docker-desktop
     - `-d` runs docker in the background so you can use the same terminal to run the next steps or you can open a new terminal
 6. Change to app directory: `cd elre/Frontend/expo-app`
 7. Run `npm install` locally
-8. Run `npm expo prebuild` (if not done previously)
+8. Run `npx expo prebuild` (if not done previously)
 9. Run `npm run setup:android` (runs the Frontend/expo-app/setup.sh script which is specific for macs but may work on Windows WSL or Git Bash)
 10. Run `npm run android`
     - Should redirect you to the emulator and open the app
