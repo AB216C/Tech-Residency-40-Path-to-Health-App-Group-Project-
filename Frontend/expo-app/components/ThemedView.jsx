@@ -1,9 +1,16 @@
 import { useColorScheme, View, Dimensions } from "react-native";
 import { Colors } from "../constants/Colors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 
 const ThemedView = ({style, safe=false, ...props}) => {
-    const color = useColorScheme();
+    let color = useColorScheme();
+
+    const isWeb = Platform.OS === 'web';
+    if (isWeb) {
+        color = 'light';
+    }
+    
     const theme = Colors[color] ?? Colors[light];
 
     const {width: screenWidth} = Dimensions.get('window');

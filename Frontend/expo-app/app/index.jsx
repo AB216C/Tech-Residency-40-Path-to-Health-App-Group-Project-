@@ -1,24 +1,31 @@
-import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Text, ScrollView, ActivityIndicator } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import LoginButton from './(auth)/LoginButton.jsx';
 import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
-import BackendAPI from './testBackendAPI.js';
+import ThemedView from '../components/ThemedView.jsx';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export default function Index() {
-  const { user } = useUser();
-  const router = useRouter();
+const Index = () => {
+    const {user, authChecked, loading} = useUser();
+    const router = useRouter();
 
-  useEffect(() => {
-    // If the user is logged in, they’ll be redirected to the dashboard
-    if (user) {
-      router.replace('/dashboard');
+    useEffect (() => {
+        if (authChecked && user) {
+            router.replace('/dashboard');
+        }
+    }, [authChecked, user]);
+
+    if (!authChecked || loading || (authChecked && user)) {
+        return (
+            <ThemedView safe='true' style={styles.fullScreenContainer}>
+                <ActivityIndicator size="large" />
+            </ThemedView>
+        )
     }
-  }, [user]);
 
   return (
     <View style={styles.container}>

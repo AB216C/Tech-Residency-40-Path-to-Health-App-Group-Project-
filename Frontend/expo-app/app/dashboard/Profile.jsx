@@ -26,7 +26,7 @@ const Profile = () => {
                 {user.email}
             </ThemedText>
 
-            <Spacer height='30' />
+            <Spacer height={40} />
 
             <Pressable 
                 style={({pressed}) => [
@@ -39,7 +39,7 @@ const Profile = () => {
             </Pressable>
 
             <Pressable 
-                style={{marginVertical: '15'}}
+                style={{marginVertical: 15}}
                 onPress={deleteUser}
             >
                 <ThemedText style={styles.deleteAccountButton}>Delete Account</ThemedText>
@@ -60,15 +60,15 @@ const styles = StyleSheet.create({
     },
     settings: {
         width: '100%',
-        paddingTop: '30',
+        paddingTop: 30,
         paddingHorizontal: screenWidth * 0.1,
         textAlign: 'left'
     },
     logoutButton: {
         width: screenWidth * 0.8,
         alignItems: "center",
-        paddingVertical: '15',
-        paddingHorizontal: '15',
+        paddingVertical: 15,
+        paddingHorizontal: 15,
         borderRadius: 10,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },

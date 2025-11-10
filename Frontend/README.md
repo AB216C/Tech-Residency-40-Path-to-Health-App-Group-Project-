@@ -54,3 +54,26 @@ https://www.docker.com/products/docker-desktop
  BackendAPI:http://localhost:5500/v1
 
  Since we are using emulator, the api was changed to:http://10.0.2.2:5500/v1
+
+
+# Jenny: Mac commands to run app on android emulator
+1. Pull latest code
+2. Ensure Android studio and SDK is downloaded
+    - Android SDK Platform
+    - Android SDK Build-Tools
+    - Android SDK Platform-Tools (adb)
+3. Open AVD Manager in Android Studio, create a virtual device, and run it
+4. Check for these packages (if not found, install them):
+    - `node -v`
+    - `npm -v`
+    - `expo --version`
+    - `java -version`
+    - `adb devices`
+5. run `docker compose up --build -d`
+    - `-d` runs docker in the background so you can use the same terminal to run the next steps or you can open a new terminal
+6. Change to app directory: `cd elre/Frontend/expo-app`
+7. Run `npm install` locally
+8. Run `npm expo prebuild` (if not done previously)
+9. Run `npm run setup:android` (runs the Frontend/expo-app/setup.sh script which is specific for macs but may work on Windows WSL or Git Bash)
+10. Run `npm run android`
+    - Should redirect you to the emulator and open the app

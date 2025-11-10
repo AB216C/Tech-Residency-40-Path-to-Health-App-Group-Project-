@@ -23,7 +23,7 @@ const NewEntry = () => {
     return (
         <ThemedView style={styles.buttonContainer} safe="true">
             <ThemedText title='true' style={{textAlign: 'center'}}>Welcome {user.nickname}!</ThemedText>
-            <Spacer height="40"/>
+            <Spacer height={40}/>
             
             <TouchableOpacity onPress={onPressSpeak}>
                 <View style={styles.semiCircleTop}>
@@ -32,7 +32,7 @@ const NewEntry = () => {
                 </View>
             </TouchableOpacity>
 
-            <Spacer height="10"/>
+            <Spacer height={7}/>
 
             <TouchableOpacity onPress={onPressText}>
                 <View style={styles.semiCircleBottom}>
