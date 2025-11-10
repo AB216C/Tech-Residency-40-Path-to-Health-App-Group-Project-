@@ -6,6 +6,7 @@ import LoginButton from './(auth)/LoginButton.jsx';
 import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
+import TestBackendAPI from './testBackendAPI.js';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -36,6 +37,8 @@ export default function Index () {
       <LoginButton />
 
       <Spacer />
+
+      <TestBackendAPI/>
 
     </View>
   );

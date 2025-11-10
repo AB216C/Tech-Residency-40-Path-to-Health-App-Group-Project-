@@ -1,9 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert
+} from 'react-native';
 import axios from 'axios';
 import { useRouter } from 'expo-router';
 
-const API_BASE = 'http://10.0.2.2:5500/v1';
+const API_BASE = 'http://10.0.2.2:5500/v1'; // for Android emulator
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -57,20 +65,22 @@ export default function UsersPage() {
 
   const renderUser = ({ item }) => (
     <View style={styles.userCard}>
-      <Text style={styles.userName}>{item.name}</Text>
+      <Text style={styles.userName}>
+        {item.first_name} {item.last_name}
+      </Text>
       <Text style={styles.userEmail}>{item.email}</Text>
 
       <View style={styles.buttonRow}>
         <TouchableOpacity
           style={[styles.actionButton, styles.viewButton]}
-          onPress={() => router.push(`/UserDetailPage?id=${item.id}`)}
+          onPress={() => router.push(`./UserDetailPage?id=${item.id}`)}
         >
           <Text style={styles.buttonText}>View</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, styles.editButton]}
-          onPress={() => router.push(`/EditUserPage?id=${item.id}`)}
+          onPress={() => router.push(`./EditUserPage?id=${item.id}`)}
         >
           <Text style={styles.buttonText}>Edit</Text>
         </TouchableOpacity>
@@ -91,7 +101,7 @@ export default function UsersPage() {
 
       <TouchableOpacity
         style={styles.createButton}
-        onPress={() => router.push('/CreateUserPage')}
+        onPress={() => router.push('./CreateUserPage')}
       >
         <Text style={styles.createButtonText}>+ Create User</Text>
       </TouchableOpacity>
