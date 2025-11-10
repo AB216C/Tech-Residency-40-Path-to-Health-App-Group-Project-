@@ -13,11 +13,11 @@ const NewEntry = () => {
     const router = useRouter();
 
     const onPressSpeak = () => {
-        router.navigate('/dashboard/input/VoiceInput');
+        router.push('/dashboard/(modal)/VoiceInput');
     }
 
     const onPressText = () => {
-        router.navigate('/dashboard/input/TextInput');
+        router.push('/dashboard/(modal)/TextInput');
     }
 
     return (
