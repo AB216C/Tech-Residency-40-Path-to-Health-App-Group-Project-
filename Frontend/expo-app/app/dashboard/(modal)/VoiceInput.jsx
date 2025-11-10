@@ -12,22 +12,22 @@ import {
     useAudioRecorderState,
     useAudioPlayer
 } from 'expo-audio';
+import * as FileSystem from 'expo-file-system';
 import Spacer from "../../../components/Spacer";
 
 const VoiceInputModal = () => {
     const router = useRouter();
 
-    const handleSubmit = () => {
-        console.log("Submitted");
-        router.back();
-    };
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
     const recorderState = useAudioRecorderState(audioRecorder);
     const [recordingUri, setRecordingUri] = useState(null);
     const player = useAudioPlayer(recordingUri ? { uri: recordingUri } : null);
     const [playback, setPlayback] = useState(false);
+    const [playing, setPlaying] = useState(false);
+    const [error, setError] = useState("");
 
     const startRecording = async () => {
+        setError('');
         if (playback) {
             Alert.alert(
                 "Re-record?",
@@ -41,10 +41,9 @@ const VoiceInputModal = () => {
                     text: "Re-record",
                     style: "destructive",
                     onPress: async () => {
+                        reset();
                         await audioRecorder.prepareToRecordAsync();
                         audioRecorder.record();
-                        setRecordingUri(null);
-                        setPlayback(false);
                     },
                 },
             ])
@@ -55,11 +54,46 @@ const VoiceInputModal = () => {
     };
 
     const stopRecording = async () => {
-        // The recording will be available on `audioRecorder.uri`.
+        setError('');
         await audioRecorder.stop();
         const uri = audioRecorder.uri;
         setRecordingUri(uri);
         setPlayback(true);
+    };
+
+    const handleSubmit = async () => {   
+        setError('');
+
+        if (!recordingUri) {
+            setError('No recording found');
+            return;
+        }
+        try {
+            const formData = new FormData();
+
+            formData.append('file',{
+                uri: recordingUri,
+                name: 'recording.m4a',
+                type: 'audio/m4a',
+            })
+
+            const transcribed = await fetch('http://10.0.2.2:5500/v1/whisper/transcribe', {
+                method: 'POST',
+                body: formData
+            })
+
+            if (!transcribed.ok) {
+                throw new Error(`Upload failed with status ${transcribed.status}`);
+            }
+
+            const data = await transcribed.json();
+            console.log('Upload successful:', data);
+
+            closeModal();
+        } catch (error) {
+            console.error('Error uploading audio:', error);
+        }
+        
     };
 
     useEffect(() => {
@@ -86,6 +120,7 @@ const VoiceInputModal = () => {
     const reset = () => {
         setPlayback(false);
         setRecordingUri(null);
+        setError("");
     }
 
     return (
@@ -98,6 +133,8 @@ const VoiceInputModal = () => {
             <ThemedText style={styles.title}>How are you doing today?</ThemedText>
             <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
             <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be transcribed into medical terms for analysis upon submit.</ThemedText>
+
+            <Spacer />
 
             <TouchableOpacity
                 style={[styles.button, recorderState.isRecording && styles.recordingButton]}
@@ -120,7 +157,7 @@ const VoiceInputModal = () => {
                     } : () => {}}
                     disabled={!playback}
                 >
-                    <Text style={styles.buttonText}>{playback ? <Text><FontAwesome6 name="play-circle" size={24} color="black" /> Play recording</Text> : "No recording"}</Text>
+                    <Text style={styles.buttonText}>{playback && <Text><FontAwesome6 name="play-circle" size={24} color="black" /> Play recording</Text>}</Text>
                 </TouchableOpacity>
                 
                 {playback && <Pressable style={styles.trashButton} onPress={reset}><FontAwesome name="trash-o" size={24} color="black" /></Pressable>}
@@ -129,6 +166,8 @@ const VoiceInputModal = () => {
             <Pressable style={styles.submitButton} onPress={handleSubmit}>
                 <ThemedText style={styles.submitText}>Submit</ThemedText>
             </Pressable>
+
+            {error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
 
             <Pressable style={styles.textButton} onPress={()=>router.replace("dashboard/(modal)/TextInput")}>
                 <ThemedText style={styles.textButtonText}><FontAwesome6 name="keyboard" size={20} color="black" /> Use text instead</ThemedText>
@@ -215,7 +254,6 @@ const VoiceInputModal = () => {
         backgroundColor: '#eaeaeaff',
         borderWidth: 1,
         borderColor: "#a3a3a3ff",
-        borderRadius: 10,
         padding: 5,
         alignSelf: "center"
     },
