@@ -5,146 +5,130 @@ import {
   TextInput,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
+import axios from 'axios';
 import { useRouter } from 'expo-router';
+
+const API_BASE = 'http://10.0.2.2:5500/v1';
 
 export default function CreateUserPage() {
   const router = useRouter();
-
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
 
-  const createUser = async () => {
+  // Create new user and return to list
+  const handleCreate = async () => {
     if (!firstName || !lastName || !email) {
-      setMessage("First name, last name, and email are required.");
+      Alert.alert('Error', 'All fields are required.');
       return;
     }
 
     setLoading(true);
-    setMessage('');
-
     try {
-      const res = await fetch("http://10.0.2.2:5500/v1/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          first_name: firstName,
-          last_name: lastName,
-          email: email
-        })
+      await axios.post(`${API_BASE}/users`, {
+        first_name: firstName,
+        last_name: lastName,
+        email,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        // Handle structured FastAPI validation errors
-        if (Array.isArray(data.detail)) {
-          setMessage(data.detail[0]?.msg || "Failed to create user.");
-        } else if (typeof data.detail === "string") {
-          setMessage(data.detail);
-        } else {
-          setMessage("Failed to create user.");
-        }
-      } else {
-        setMessage("  User created successfully!");
-        setTimeout(() => router.back(), 1000);
-      }
+      Alert.alert('Success', 'User created successfully.', [
+        {
+          text: 'OK',
+          // Replace current screen with user list (refreshes automatically)
+          onPress: () => router.replace('/dashboard/admin/users'),
+        },
+      ]);
     } catch (err) {
-      setMessage("Unexpected error occurred.");
+      console.error('Create user error:', err.message);
+      Alert.alert('Error', 'Failed to create user.');
     } finally {
       setLoading(false);
     }
   };
 
+    // Loading indicator while sending data
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#2563eb" />
+        <Text style={styles.loadingText}>Creating user...</Text>
+      </View>
+    );
+  }
+
+   // Main form UI
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Create User</Text>
+      <Text style={styles.title}>Create New User</Text>
 
       <TextInput
-        style={styles.input}
         placeholder="First Name"
+        style={styles.input}
         value={firstName}
         onChangeText={setFirstName}
       />
-
       <TextInput
-        style={styles.input}
         placeholder="Last Name"
+        style={styles.input}
         value={lastName}
         onChangeText={setLastName}
       />
-
       <TextInput
-        style={styles.input}
         placeholder="Email"
-        keyboardType="email-address"
-        autoCapitalize="none"
+        style={styles.input}
         value={email}
         onChangeText={setEmail}
+        keyboardType="email-address"
       />
 
-      <TouchableOpacity style={styles.button} onPress={createUser}>
-        <Text style={styles.buttonText}>Create User</Text>
+      <TouchableOpacity style={styles.createButton} onPress={handleCreate}>
+        <Text style={styles.buttonText}>Create</Text>
       </TouchableOpacity>
 
-      {loading && (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" />
-        </View>
-      )}
-
-      {message !== "" && (
-        <Text style={styles.message}>
-          {typeof message === "object"
-            ? JSON.stringify(message)
-            : message}
-        </Text>
-      )}
+      <TouchableOpacity style={styles.cancelButton} onPress={() => router.back()}>
+        <Text style={styles.cancelButtonText}>Cancel</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: "#fff",
-    flex: 1
-  },
-  header: {
+  container: { flex: 1, backgroundColor: '#f9fafb', padding: 20 },
+  title: {
     fontSize: 26,
-    fontWeight: "700",
-    marginBottom: 25
+    fontWeight: '700',
+    color: '#1e293b',
+    marginBottom: 20,
+    textAlign: 'center',
   },
   input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    padding: 14,
-    borderRadius: 8,
-    marginBottom: 15
-  },
-  button: {
-    backgroundColor: "#1e40af",
-    paddingVertical: 15,
+    backgroundColor: '#fff',
     borderRadius: 10,
-    alignItems: "center"
-  },
-  buttonText: {
-    color: "#fff",
+    paddingHorizontal: 12,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    marginBottom: 14,
     fontSize: 16,
-    fontWeight: "600"
   },
-  message: {
-    marginTop: 20,
-    fontSize: 16,
-    color: "#333"
+  createButton: {
+    backgroundColor: '#2563eb',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 10,
   },
-  center: {
-    marginTop: 15,
-    alignItems: "center"
-  }
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  cancelButton: {
+    marginTop: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  cancelButtonText: { color: '#64748b', fontSize: 15 },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  loadingText: { color: '#64748b', marginTop: 10 },
 });
