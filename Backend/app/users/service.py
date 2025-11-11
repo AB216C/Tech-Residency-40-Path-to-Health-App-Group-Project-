@@ -1,15 +1,14 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from typing import List
 
 from app.users import repository, schemas, models
 
 def create_user(db: Session, payload: schemas.UserCreate) -> models.User:
-    # Pre-checks (good UX; still race-safe thanks to try/except below)
     if repository.get_by_email(db, payload.email):
-        raise HTTPException(status_code=409, detail="Email already exists")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
 
-    # Create the row with all required fields
     user = models.User(
         email=payload.email,
         first_name=payload.first_name,
@@ -20,11 +19,62 @@ def create_user(db: Session, payload: schemas.UserCreate) -> models.User:
         db.commit()
     except IntegrityError:
         db.rollback()
-        # Covers race conditions or any unique constraint violation
-        raise HTTPException(status_code=409, detail="User with same username or email exists")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User with same email already exists")
     db.refresh(user)
     return user
 
 def list_users(db: Session, skip: int = 0, limit: int = 10) -> list[models.User]:
-    
     return repository.list_users(db, skip, limit)
+
+def get_user(db: Session, user_id: int) -> models.User:
+    user = repository.get_by_id(db, user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return user
+
+def update_user(db: Session, user_id: int, payload: schemas.UserUpdate) -> models.User:
+    user = repository.get_by_id(db, user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    try:
+        update_data = payload.dict(exclude_unset=True)
+    except Exception:
+        update_data = payload.model_dump(exclude_unset=True) if hasattr(payload, "model_dump") else {}
+
+    if not update_data:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No fields to update")
+
+    # check email uniqueness if provided
+    if "email" in update_data and update_data["email"] is not None:
+        existing = repository.get_by_email(db, update_data["email"])
+        if existing and existing.id != user_id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
+
+    try:
+        updated = repository.update_user(
+            db,
+            user_id,
+            first_name=update_data.get("first_name"),
+            last_name=update_data.get("last_name"),
+            email=update_data.get("email"),
+        )
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already in use")
+
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    return updated
+
+def delete_user(db: Session, user_id: int) -> None:
+    user = repository.get_by_id(db, user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    ok = repository.soft_delete_user(db, user_id)
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete user")
+    return
+
