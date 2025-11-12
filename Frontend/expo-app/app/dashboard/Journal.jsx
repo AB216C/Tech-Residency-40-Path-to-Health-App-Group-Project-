@@ -1,11 +1,71 @@
+import { useEffect, useState, useCallback } from "react";
 import ThemedText from "../../components/ThemedText";
 import ThemedView from "../../components/ThemedView";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
+import JournalEntries from "../../components/JournalEntries";
+import Spacer from "../../components/Spacer";
+import { useFocusEffect } from '@react-navigation/native';
 
 const Journal = () => {
+    const [entries, setEntries] = useState([]);
+
+    const fetchEntries = async () => {
+        const response = await fetch("http://10.0.2.2:5500/v1/entries", { method: 'GET' })
+
+        if (!response.ok) {
+            throw new Error("Error fetching entries");
+        }
+
+        const entryList = await response.json();
+        setEntries(entryList);
+    }
+
+    useEffect(() => {
+        fetchEntries();
+    }, [])
+
+    useFocusEffect(
+        useCallback(() => {
+            fetchEntries();
+        }, [])
+    );
+
+    const groupByDate = (entries) => {
+        const groups = {};
+        entries.forEach((entry) => {
+            const date = new Date(entry.captured_at + "Z");
+            const entryDate = date.toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+            });
+            if (!groups[entryDate]) groups[entryDate] = [];
+            groups[entryDate].push(entry);
+        });
+
+        return groups;
+    };
+
+    const groupedEntries = groupByDate(entries);
+
     return (
         <ThemedView safe='true' style={styles.fullScreenContainer}>
             <ThemedText title='true'>Journal</ThemedText>
+
+            <Spacer />
+
+            {entries ? 
+            <>
+                <View style={styles.container}>
+                    {Object.keys(groupedEntries).map((date) => (
+                        <View key={date}>
+                            <JournalEntries  date={date} entries={groupedEntries[date]} />
+                            
+                        </View>
+                        
+                    ))}
+                </View>
+            </> : <Text>No Entries Found.</Text>}
         </ThemedView>
     )
 }
@@ -16,5 +76,8 @@ const styles = StyleSheet.create({
     fullScreenContainer: {
         flex: 1,
         alignItems: 'center'
+    },
+    container: {
+        width: "90%",
     }
 })

@@ -4,20 +4,44 @@ import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
-
 const TextInputModal = () => {
   const router = useRouter();
   const [text, setText] = useState("");
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     console.log("Submitted:", text);
-    router.back();
+    try {
+      const response = await fetch('http://10.0.2.2:5500/v1/entries', {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          text: text
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error("error");
+      }
+
+      const responseJson = await response.json();
+      console.log("response = ", responseJson)
+
+    } catch (error) {
+      console.log("Error creating entry: ", error);
+    }
+    
+    closeModal();
   };
 
   const closeModal = () => {
     setText("");
     router.back();
   };
+
+  const redirectToVoiceModal = async () => {
+    setText("");
+    router.replace("dashboard/(modal)/VoiceInput");
+  }
 
   return (
     <Pressable style={styles.overlayContainer} onPress={closeModal}>
@@ -28,7 +52,7 @@ const TextInputModal = () => {
 
         <ThemedText style={styles.title}>How are you doing today?</ThemedText>
         <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
-        <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be transcribed into medical terms for analysis upon submit.</ThemedText>
+        <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be translated into medical terms for analysis upon submit.</ThemedText>
         <TextInput
           style={styles.input}
           placeholder="Begin typing..."
@@ -39,13 +63,15 @@ const TextInputModal = () => {
           textAlignVertical="top"
         />
 
-        <Pressable onPress={() => {setText("")}}><Text>Reset</Text></Pressable>
+        <Pressable onPress={() => {setText("")}} style={({pressed}) => [styles.resetButton, pressed && styles.buttonPressed]}><Text style={styles.resetText}>Reset</Text></Pressable>
 
-        <Pressable style={styles.submitButton} onPress={handleSubmit}>
-          <ThemedText style={styles.submitText}>Submit</ThemedText>
-        </Pressable>
+        {text && 
+          <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed]} onPress={handleSubmit}>
+            <ThemedText style={styles.submitText}>Submit</ThemedText>
+          </Pressable>
+        }
 
-        <Pressable style={styles.voiceButton} onPress={()=>router.replace("dashboard/(modal)/VoiceInput")}>
+        <Pressable style={({pressed}) => [styles.voiceButton, pressed && styles.buttonPressed]} onPress={redirectToVoiceModal}>
           <ThemedText style={styles.voiceButtonText}><FontAwesome name="microphone" size={20} color="black" /> Use voice instead</ThemedText>
         </Pressable>
       </Pressable>
@@ -96,12 +122,22 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
     height: 300,
   },
+  resetButton: {
+    alignSelf: "flex-end",
+  },
+  resetText: {
+    fontWeight: 700,
+    color: "#eb0000ff"
+  },
   voiceButton: {
     marginTop: 10,
     borderRadius: 10,
     paddingVertical: 6,
     alignItems: "center",
     alignSelf: "center",
+  },
+  buttonPressed: {
+    opacity: 0.5
   },
   voiceButtonText: {
     color: "black",

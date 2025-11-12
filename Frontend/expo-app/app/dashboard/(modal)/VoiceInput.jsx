@@ -10,7 +10,8 @@ import {
     RecordingPresets,
     setAudioModeAsync,
     useAudioRecorderState,
-    useAudioPlayer
+    useAudioPlayer,
+    useAudioPlayerStatus
 } from 'expo-audio';
 import * as FileSystem from 'expo-file-system';
 import Spacer from "../../../components/Spacer";
@@ -22,12 +23,12 @@ const VoiceInputModal = () => {
     const recorderState = useAudioRecorderState(audioRecorder);
     const [recordingUri, setRecordingUri] = useState(null);
     const player = useAudioPlayer(recordingUri ? { uri: recordingUri } : null);
+    const playerStatus = useAudioPlayerStatus(player);
     const [playback, setPlayback] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [error, setError] = useState("");
 
     const startRecording = async () => {
-        setError('');
         if (playback) {
             Alert.alert(
                 "Re-record?",
@@ -117,10 +118,53 @@ const VoiceInputModal = () => {
         router.back();
     };
 
-    const reset = () => {
+    const reset = async () => {
+        if (audioRecorder.isRecording) {
+            await audioRecorder.stop();
+        }
         setPlayback(false);
         setRecordingUri(null);
         setError("");
+        setPlaying(false);
+    }
+
+    const replay = () => {
+        player.seekTo(0);
+        player.play();
+        setPlaying(true);
+    }
+
+    useEffect(() => {
+        if (playerStatus.didJustFinish) {
+            setPlaying(false);
+        }
+    }, [playerStatus.didJustFinish])
+
+    const playPauseToggle = () => {
+        if (playerStatus.didJustFinish) {
+            replay();
+        } else if (playerStatus.playing) {
+            player.pause();
+            setPlaying(false);
+        } else {
+            player.play();
+            setPlaying(true);
+        }
+    }
+
+    const formatTime = (totalSeconds) => {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        const formattedMinutes = String(minutes).padStart(2, '0');
+        const formattedSeconds = String(seconds).padStart(2, '0');
+
+        return `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    const redirectToTypingModal = () => {
+        reset();
+        router.replace("dashboard/(modal)/TextInput")
     }
 
     return (
@@ -132,7 +176,7 @@ const VoiceInputModal = () => {
 
             <ThemedText style={styles.title}>How are you doing today?</ThemedText>
             <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
-            <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be transcribed into medical terms for analysis upon submit.</ThemedText>
+            <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be translated into medical terms for analysis upon submit.</ThemedText>
 
             <Spacer />
 
@@ -147,29 +191,36 @@ const VoiceInputModal = () => {
 
             <Spacer />
 
-            {/* {Audio replay button} */}
-            <View style={{flexDirection: 'row'}}>
-                <TouchableOpacity
-                    style={[ styles.replayButton, !playback && styles.noRecordingButton]}
-                    onPress={player ? () => {
-                        player.seekTo(0);
-                        player.play();
-                    } : () => {}}
-                    disabled={!playback}
-                >
-                    <Text style={styles.buttonText}>{playback && <Text><FontAwesome6 name="play-circle" size={24} color="black" /> Play recording</Text>}</Text>
-                </TouchableOpacity>
-                
-                {playback && <Pressable style={styles.trashButton} onPress={reset}><FontAwesome name="trash-o" size={24} color="black" /></Pressable>}
-            </View>
+            {playback && 
+                <View style={styles.playbackContainer}>
+                    <Text style={{alignSelf: "center", fontSize: 20, fontWeight: 700, textDecorationLine: "underline"}}>Playback recording:</Text>
+                    <Spacer />
+                    <View style={styles.playbackContainerControls}>
+                        <TouchableOpacity onPress={replay}>
+                            <FontAwesome name="repeat" size={28} color="black" />
+                        </TouchableOpacity>
+
+                        <TouchableOpacity onPress={playPauseToggle}>
+                            <FontAwesome name={playing ? "pause" : "play"} size={28} color="black" />
+                        </TouchableOpacity>
+
+                        <TouchableOpacity onPress={reset}>
+                            <FontAwesome name="trash" size={28} color="red" />
+                        </TouchableOpacity>
+                    </View>
+                    <Text style={{alignSelf: "center", fontSize: 20}}>{playerStatus.currentTime > playerStatus.duration ? formatTime(playerStatus.duration.toFixed(0)) : formatTime(playerStatus.currentTime.toFixed(0))} / {formatTime(playerStatus.duration.toFixed(0))}</Text>
+                </View>
+            }
             
-            <Pressable style={styles.submitButton} onPress={handleSubmit}>
-                <ThemedText style={styles.submitText}>Submit</ThemedText>
-            </Pressable>
+            {playback && 
+                <Pressable style={styles.submitButton} onPress={handleSubmit}>
+                    <ThemedText style={styles.submitText}>Submit</ThemedText>
+                </Pressable>
+            }
 
-            {error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
-
-            <Pressable style={styles.textButton} onPress={()=>router.replace("dashboard/(modal)/TextInput")}>
+            {playback && error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
+            
+            <Pressable style={styles.textButton} onPress={redirectToTypingModal}>
                 <ThemedText style={styles.textButtonText}><FontAwesome6 name="keyboard" size={20} color="black" /> Use text instead</ThemedText>
             </Pressable>
 
@@ -181,118 +232,96 @@ const VoiceInputModal = () => {
     export default VoiceInputModal;
 
     const styles = StyleSheet.create({
-    overlayContainer: {
-        flex: 1,
-        backgroundColor: "rgba(0,0,0,0.5)",
-        justifyContent: "center",
-        alignItems: "center",
-    },
-    modalContent: {
-        backgroundColor: "#fff",
-        borderRadius: 20,
-        width: "90%",
-        padding: 20,
-    },
-    backText: { 
-        fontSize: 22, 
-        alignSelf: "flex-end" 
-    },
-    title: { 
-        fontSize: 20, 
-        marginBottom: 10, 
-        fontWeight: 700 
-    },
-    subtext: {
-        fontSize: 15,
-        marginBottom: 10
-    },
-    closeButton: {
-        alignSelf: "flex-end",
-    },
-    closeText: {
-        fontSize: 26,
-        color: "#999",
-    },
-    button: {
-        backgroundColor: "#007AFF",
-        paddingVertical: 14,
-        alignItems: "center",
-        alignSelf: "center",
-        justifyContent: "center",
-        width: 180, 
-        height: 180, 
-        backgroundColor: '#fff050ff',
-        borderTopLeftRadius: 90, 
-        borderTopRightRadius: 90,
-        borderBottomLeftRadius: 90, 
-        borderBottomRightRadius: 90,
-        borderWidth: 3,
-        borderColor: "#a6a6a6ff",
-        shadowColor: "#000000ff",
-        shadowOpacity: 0.5,
-        shadowRadius: 3,
-        shadowOffset: {width: 0, height: 1},
-        elevation: 5
-    },
-    recordingButton: {
-        backgroundColor: "#FF3B30",
-    },
-    buttonText: { 
-        color: "#000000ff", 
-        fontWeight: "800", 
-        fontSize: 20,
-        textAlign: "center"
-    },
-    playbackContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignContent: 'center',
-        textAlign: 'center'
-    },
-    replayButton: {
-        flex: 11,
-        backgroundColor: '#eaeaeaff',
-        borderWidth: 1,
-        borderColor: "#a3a3a3ff",
-        padding: 5,
-        alignSelf: "center"
-    },
-    noRecordingButton: {
-        backgroundColor: '#d0d0d0ff',
-        borderWidth: 1,
-        borderColor: "#a3a3a3ff",
-        borderRadius: 10,
-        paddingVertical: 10,
-        display: "none"
-    },
-    trashButton: {
-        flex: 1,
-        alignSelf: 'center',
-        padding: 5
-    },
-    textButton: {
-        marginTop: 10,
-        borderRadius: 10,
-        paddingVertical: 6,
-        alignItems: "center",
-        alignSelf: "center",
-    },
-    textButtonText: {
-        color: "black",
-        fontWeight: "600",
-        textAlign: "center",
-        fontSize: 16,
-        textDecorationLine: "underline"
-    },
-    submitButton: {
-        backgroundColor: "#007AFF",
-        marginTop: 20,
-        borderRadius: 10,
-        paddingVertical: 12,
-        alignItems: "center",
-    },
-    submitText: { 
-        color: "#fff", 
-        fontWeight: "600" 
-    },
+        overlayContainer: {
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            justifyContent: "center",
+            alignItems: "center",
+        },
+        modalContent: {
+            backgroundColor: "#fff",
+            borderRadius: 20,
+            width: "90%",
+            padding: 20,
+        },
+        title: { 
+            fontSize: 20, 
+            marginBottom: 10, 
+            fontWeight: 700 
+        },
+        subtext: {
+            fontSize: 15,
+            marginBottom: 10
+        },
+        closeButton: {
+            alignSelf: "flex-end",
+        },
+        closeText: {
+            fontSize: 26,
+            color: "#999",
+        },
+        button: {
+            paddingVertical: 14,
+            alignItems: "center",
+            alignSelf: "center",
+            justifyContent: "center",
+            width: 180, 
+            height: 180, 
+            backgroundColor: '#5fff50ff',
+            borderTopLeftRadius: 90, 
+            borderTopRightRadius: 90,
+            borderBottomLeftRadius: 90, 
+            borderBottomRightRadius: 90,
+            borderWidth: 1,
+            shadowColor: "#000000ff",
+            shadowOpacity: 0.5,
+            shadowRadius: 3,
+            shadowOffset: {width: 0, height: 1},
+            elevation: 5,
+        },
+        recordingButton: {
+            backgroundColor: "#fe5047ff",
+        },
+        buttonText: { 
+            color: "#000000ff", 
+            fontWeight: "800", 
+            fontSize: 20,
+            textAlign: "center"
+        },
+        textButton: {
+            marginTop: 10,
+            borderRadius: 10,
+            paddingVertical: 6,
+            alignItems: "center",
+            alignSelf: "center",
+        },
+        textButtonText: {
+            color: "black",
+            fontWeight: "600",
+            textAlign: "center",
+            fontSize: 16,
+            textDecorationLine: "underline"
+        },
+        submitButton: {
+            backgroundColor: "#007AFF",
+            marginTop: 20,
+            borderRadius: 10,
+            paddingVertical: 12,
+            alignItems: "center",
+        },
+        submitText: { 
+            color: "#fff", 
+            fontWeight: "600" 
+        },
+        playbackContainer: {
+            padding: 10,
+            borderRadius: 12,
+            backgroundColor: '#f2f2f2',
+            marginVertical: 10,
+        },
+        playbackContainerControls: {
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+            marginBottom: 10,
+        },
 });
