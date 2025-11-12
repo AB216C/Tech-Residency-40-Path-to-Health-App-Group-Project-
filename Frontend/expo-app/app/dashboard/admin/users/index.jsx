@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import axios from 'axios';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 
 const API_BASE = 'http://10.0.2.2:5500/v1'; // for Android emulator
 
@@ -23,14 +24,14 @@ export default function UsersPage() {
 
   const router = useRouter();
 
-    // Fetch users from FastAPI backend
+  // Fetch users from FastAPI backend
   const fetchUsers = async () => {
     setLoading(true);
     try {
       const res = await axios.get(`${API_BASE}/users`);
       const data = res.data || [];
 
-       // Sort by newest first (based on created_at)
+      // Sort by newest first (based on created_at)
       const sorted = sortNewest
         ? [...data].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
         : [...data].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -44,26 +45,35 @@ export default function UsersPage() {
     }
   };
 
-   // Delete user with confirmation alert
-  const deleteUser = async (id) => {
-    Alert.alert('Confirm Delete', 'Are you sure you want to delete this user?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await axios.delete(`${API_BASE}/users/${id}`);
-            fetchUsers();
-          } catch (err) {
-            console.error('Delete error:', err.message);
-            Alert.alert('Error', 'Failed to delete user.');
-          }
-        },
+  //Refetch users whenever the screen is focused again
+  useFocusEffect(
+    useCallback(() => {
+      fetchUsers();
+    }, [sortNewest])
+  );
+
+const deleteUser = async (id) => {
+  Alert.alert('Confirm Delete', 'Are you sure you want to delete this user?', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Delete',
+      style: 'destructive',
+      onPress: async () => {
+        try {
+          setUsers((prev) => prev.filter((u) => u.id !== id));
+          setFilteredUsers((prev) => prev.filter((u) => u.id !== id));
+          await axios.delete(`${API_BASE}/users/${id}`);
+        } catch (err) {
+          console.error('Delete error:', err.message);
+          Alert.alert('Error', 'Failed to delete user.');
+          fetchUsers();
+        }
       },
-    ]);
-  };
-   // Handle real-time search (by name or email)
+    },
+  ]);
+};
+
+  // Handle real-time search (by name or email)
   const handleSearch = (text) => {
     setSearchQuery(text);
     if (!text.trim()) {
@@ -79,6 +89,7 @@ export default function UsersPage() {
     );
     setFilteredUsers(results);
   };
+
   // Toggle sort order between newest and oldest
   const toggleSortOrder = () => {
     const newSort = !sortNewest;
@@ -88,12 +99,7 @@ export default function UsersPage() {
       : [...filteredUsers].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     setFilteredUsers(sorted);
   };
-  // Fetch users when screen loads or when sort order changes
-  useEffect(() => {
-    fetchUsers();
-  }, [sortNewest]);
 
-    // How each user card looks
   const renderUser = ({ item }) => (
     <View style={styles.userCard}>
       <Text style={styles.userName}>
@@ -126,8 +132,7 @@ export default function UsersPage() {
     </View>
   );
 
-  
-   // Show spinner while loading users
+  // Show spinner while loading users
   if (loading) {
     return (
       <View style={styles.centered}>
