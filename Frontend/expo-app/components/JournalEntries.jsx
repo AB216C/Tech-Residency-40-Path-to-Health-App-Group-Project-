@@ -1,10 +1,18 @@
 import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import JournalEntryComponent from "./JournalEntryComponent";
 import Collapsible from 'react-native-collapsible';
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import { useFocusEffect } from '@react-navigation/native';
+
 
 const JournalEntries = ({date, entries}) => {
     const [collapsed, setCollapsed] = useState(true);
+
+    useFocusEffect (
+        useCallback(() => {
+            return () => setCollapsed(true);
+        }, [])
+    )
 
     return(
         <View style={styles.container}>

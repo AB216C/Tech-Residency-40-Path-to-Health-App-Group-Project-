@@ -5,6 +5,6 @@ export const Colors = {
     },
     light: {
         text: "#000000ff",
-        backgroundColor: "#f4f4f4ff"
+        backgroundColor: "#ffffffff"
     }
 }

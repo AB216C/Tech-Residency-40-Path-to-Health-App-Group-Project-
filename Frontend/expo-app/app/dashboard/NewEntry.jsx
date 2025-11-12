@@ -103,8 +103,8 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     buttonPressed: {
-        backgroundColor: '#e0c5ffff',
-        borderColor: "#e0c5ffff",
+        backgroundColor: '#88cfffff',
+        borderColor: "#88cfffff",
         transform: [{scale: 0.95}]
     },
 
