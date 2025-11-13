@@ -10,3 +10,5 @@ Frontend/.env
 .env
 */.env
 Backend/app/db/.env
+Frontend/expo-app/.idea
+

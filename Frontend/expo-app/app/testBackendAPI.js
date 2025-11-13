@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function TestBackendAPI() {
   const [status, setStatus] = useState('');
@@ -10,7 +13,7 @@ export default function TestBackendAPI() {
     setStatus('');
 
     try {
-      const res = await fetch('http://10.0.2.2:5500/v1/healthz');
+      const res = await fetch(`${EXPO_PUBLIC_API_URL}/v1/healthz`); // http://10.0.2.2:5500/v1/healthz
       const data = await res.json();
       setStatus(data.status || 'unknown');
     } catch (error) {

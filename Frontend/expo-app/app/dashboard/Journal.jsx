@@ -5,12 +5,15 @@ import { StyleSheet, View, Text } from "react-native";
 import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const Journal = () => {
     const [entries, setEntries] = useState([]);
 
     const fetchEntries = async () => {
-        const response = await fetch("http://10.0.2.2:5500/v1/entries", { method: 'GET' })
+        const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, { method: 'GET' })
 
         if (!response.ok) {
             throw new Error("Error fetching entries");

@@ -15,6 +15,9 @@ import {
 } from 'expo-audio';
 import * as FileSystem from 'expo-file-system';
 import Spacer from "../../../components/Spacer";
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const VoiceInputModal = () => {
     const router = useRouter();
@@ -55,7 +58,7 @@ const VoiceInputModal = () => {
                 type: 'audio/m4a',
             })
 
-            const transcribed = await fetch('http://10.0.2.2:5500/v1/whisper/transcribe', {
+            const transcribed = await fetch(`${EXPO_PUBLIC_API_URL}/v1/whisper/transcribe`, {
                 method: 'POST',
                 body: formData
             })
@@ -149,7 +152,7 @@ const VoiceInputModal = () => {
 
     const handleSubmit = async () => {
         try {
-            const response = await fetch('http://10.0.2.2:5500/v1/entries', {
+            const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({

@@ -3,6 +3,9 @@ import { Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const TextInputModal = () => {
   const router = useRouter();
@@ -10,7 +13,7 @@ const TextInputModal = () => {
 
   const handleSubmit = async () => {
     try {
-      const response = await fetch('http://10.0.2.2:5500/v1/entries', {
+      const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
