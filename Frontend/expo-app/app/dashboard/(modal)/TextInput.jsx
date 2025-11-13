@@ -9,7 +9,6 @@ const TextInputModal = () => {
   const [text, setText] = useState("");
 
   const handleSubmit = async () => {
-    console.log("Submitted:", text);
     try {
       const response = await fetch('http://10.0.2.2:5500/v1/entries', {
         method: "POST",
@@ -22,10 +21,6 @@ const TextInputModal = () => {
       if (!response.ok) {
         throw new Error("error");
       }
-
-      const responseJson = await response.json();
-      console.log("response = ", responseJson)
-
     } catch (error) {
       console.log("Error creating entry: ", error);
     }

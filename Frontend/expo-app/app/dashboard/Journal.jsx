@@ -47,6 +47,8 @@ const Journal = () => {
     };
 
     const groupedEntries = groupByDate(entries);
+    const dates = Object.keys(groupedEntries);
+    const sortedDates = dates.reverse();
 
     return (
         <ThemedView safe='true' style={styles.fullScreenContainer}>
@@ -54,18 +56,19 @@ const Journal = () => {
 
             <Spacer />
 
-            {entries ? 
-            <>
+            {entries && entries.length > 0 ? 
                 <View style={styles.container}>
-                    {Object.keys(groupedEntries).map((date) => (
+                    {sortedDates.map((date) => (
                         <View key={date}>
                             <JournalEntries  date={date} entries={groupedEntries[date]} />
-                            
                         </View>
                         
                     ))}
                 </View>
-            </> : <Text>No Entries Found.</Text>}
+                : <View style={[styles.container, {alignItems: 'center'}]}>
+                    <Text>No Entries Found.</Text>
+                </View>
+            }
         </ThemedView>
     )
 }

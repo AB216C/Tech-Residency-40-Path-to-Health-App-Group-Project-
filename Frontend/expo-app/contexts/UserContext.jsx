@@ -123,13 +123,12 @@ export const UserProvider = ({children}) => {
     const deleteUser = async () => {
         try {
 
-        } catch (error) {
-
-        } finally {
             await SecureStore.deleteItemAsync("accessToken");
             await SecureStore.deleteItemAsync("idToken");
             setUser(null);
             setLoading(false);
+        } catch (error) {
+
         }
     }
 
