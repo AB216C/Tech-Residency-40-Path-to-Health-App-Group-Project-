@@ -73,7 +73,17 @@ https://www.docker.com/products/docker-desktop
     - `-d` runs docker in the background so you can use the same terminal to run the next steps or you can open a new terminal
 6. Change to app directory: `cd elre/Frontend/expo-app`
 7. Run `npm install` locally
-8. Run `npm expo prebuild` (if not done previously)
+8. Run `npx expo prebuild` (if not done previously)
 9. Run `npm run setup:android` (runs the Frontend/expo-app/setup.sh script which is specific for macs but may work on Windows WSL or Git Bash)
 10. Run `npm run android`
     - Should redirect you to the emulator and open the app
+
+For ios emulator on mac:
+1. Download XCode and agree to terms. In "Settings" -> "Components" -> "Platform Support" -> Download iOS.
+2. Open Simulator or `open -a Simulator`
+3. There may not be a screen that pops up. Go to the menu bar at the top, File -> Open Simulator -> choose one to start up the simulator
+4. Make sure docker is started. Make sure Frontend and Backend is running. 
+5. Go to this app directory: `cd elre/Frontend/expo-app`
+6. Run `npm install` locally
+7. Run `npx expo prebuild` (if not done previously)
+8. Run `npm run ios`
