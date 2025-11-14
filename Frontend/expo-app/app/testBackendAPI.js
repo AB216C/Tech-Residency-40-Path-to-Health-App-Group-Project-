@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-const API_BASE = 'http://10.0.2.2:5500/v1'; // your backend base URL
+const API_BASE = 'http://10.0.2.2:5500/v1'; // Backend base URL
 
 export default function TestBackendAPI() {
   const [status, setStatus] = useState('');
