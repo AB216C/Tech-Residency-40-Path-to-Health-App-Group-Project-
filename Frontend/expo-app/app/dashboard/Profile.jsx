@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-//Admins who can access user management
+// List of admins who can access Manage Users
 const adminEmails = [
   "owner@example.com",
   "eliferik72@gmail.com",
@@ -28,8 +28,8 @@ const Profile = () => {
   const isAdmin = adminEmails.includes(user?.email);
 
   return (
-    <ThemedView safe='true' style={styles.fullScreenContainer}>
-      <ThemedText title='true'>Account</ThemedText>
+    <ThemedView safe="true" style={styles.fullScreenContainer}>
+      <ThemedText title="true">Account</ThemedText>
 
       {user?.picture && (
         <Image source={{ uri: user.picture }} style={styles.profileImage} />
@@ -54,18 +54,18 @@ const Profile = () => {
       <Pressable
         style={({ pressed }) => [
           styles.logoutButton,
-          pressed && styles.pressedButton
+          pressed && styles.pressedButton,
         ]}
         onPress={logout}
       >
         <ThemedText style={styles.buttonText}>Logout</ThemedText>
       </Pressable>
 
-      {/*  Delete Account Button */}
+      {/* Delete Account Button */}
       <Pressable
         style={({ pressed }) => [
           styles.deleteButton,
-          pressed && styles.pressedDelete
+          pressed && styles.pressedDelete,
         ]}
         onPress={deleteUser}
       >
@@ -77,9 +77,9 @@ const Profile = () => {
         <Pressable
           style={({ pressed }) => [
             styles.manageButton,
-            pressed && styles.pressedManage
+            pressed && styles.pressedManage,
           ]}
-          onPress={() => router.push('/dashboard/admin/users')}
+          onPress={() => router.push('/ManageUsers')}
         >
           <ThemedText style={styles.manageText}>Manage Users</ThemedText>
         </Pressable>
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
-  //Manage Users button (Admin only)
+  // Manage Users button (Admin only)
   manageButton: {
     width: screenWidth * 0.8,
     alignItems: 'center',

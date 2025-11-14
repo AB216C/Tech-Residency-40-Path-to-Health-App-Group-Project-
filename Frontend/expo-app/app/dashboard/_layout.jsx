@@ -59,11 +59,6 @@ const DashboardLayout = () => {
                     name='input/VoiceInput'
                     options={{href: null, headerShown: false}}
                 />
-
-                 {/* Hide admin routes from tab bar */}
-                <Tabs.Screen name="admin" options={{ href: null, headerShown: false }} />
-                <Tabs.Screen name="admin/users" options={{ href: null, headerShown: false }} />
-
             </Tabs>
         </UserOnly>
     )
