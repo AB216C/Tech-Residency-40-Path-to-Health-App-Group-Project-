@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 
+const API_BASE = 'http://10.0.2.2:5500/v1'; // Backend base URL
+
 export default function TestBackendAPI() {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
@@ -10,9 +12,10 @@ export default function TestBackendAPI() {
     setStatus('');
 
     try {
-      const res = await fetch('http://10.0.2.2:5500/v1/healthz');
+      const res = await fetch(`${API_BASE}/healthz`);
+      if (!res.ok) throw new Error('Server returned error');
       const data = await res.json();
-      setStatus(data.status || 'unknown');
+      setStatus(data.status === 'ok' ? 'ok' : 'error');
     } catch (error) {
       console.error('Error fetching API health:', error);
       setStatus('error');
@@ -29,14 +32,14 @@ export default function TestBackendAPI() {
 
       {loading && (
         <View style={styles.center}>
-          <ActivityIndicator size="large" />
+          <ActivityIndicator size="large" color="#09098f" />
           <Text>Checking server...</Text>
         </View>
       )}
 
       {!loading && status !== '' && (
-        <Text style={styles.status}>
-          {status === 'ok' ? '🟢 Server is running fine' : '❌ Server issue'}
+        <Text style={[styles.status, status === 'ok' ? styles.ok : styles.error]}>
+          {status === 'ok' ? '🟢 Server is running fine' : '❌ Server issue — cannot connect'}
         </Text>
       )}
     </View>
@@ -64,10 +67,19 @@ const styles = StyleSheet.create({
   },
   status: {
     padding: 12,
-    backgroundColor: '#f1f1f1',
     borderRadius: 8,
     marginTop: 10,
     fontSize: 16,
+    textAlign: 'center',
+    width: '85%',
+  },
+  ok: {
+    backgroundColor: '#d1fae5',
+    color: '#065f46',
+  },
+  error: {
+    backgroundColor: '#fee2e2',
+    color: '#991b1b',
   },
   center: {
     alignItems: 'center',
