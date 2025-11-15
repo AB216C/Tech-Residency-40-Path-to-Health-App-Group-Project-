@@ -73,7 +73,7 @@ const VoiceInputModal = () => {
             setTranscribing(false);
             
         } catch (error) {
-            setTranscribing(false);
+            setError("Error uploading audio.");
             console.error('Error uploading audio:', error);
         }
     };
@@ -163,11 +163,12 @@ const VoiceInputModal = () => {
             if (!response.ok) {
                 throw new Error("error");
             }
+
+            closeModal();
         } catch (error) {
             console.log("Error creating entry: ", error);
+            setError("Error creating entry. Please try again.")
         }
-        
-        closeModal();
     };
 
     return (
@@ -223,19 +224,20 @@ const VoiceInputModal = () => {
             {transcribing && playback && <Text style={{fontWeight: 700, alignSelf: 'center', color: '#3db732ff', fontSize: 20}}>Transcribing to text...</Text>}
 
             {!transcribing && playback &&
-                <>
-                    <TextInput
-                        style={styles.input}
-                        multiline
-                        value={text}
-                        onChangeText={setText}
-                        scrollEnabled={true}
-                        textAlignVertical="top"
-                    />
-                    <Pressable style={styles.submitButton} onPress={handleSubmit}>
-                        <ThemedText style={styles.submitText}>Submit</ThemedText>
-                    </Pressable>
-                </>
+                <TextInput
+                    style={styles.input}
+                    multiline
+                    value={text}
+                    onChangeText={setText}
+                    scrollEnabled={true}
+                    textAlignVertical="top"
+                    placeholder='No transcription'
+                />
+            }
+            {!transcribing && playback && text &&
+                <Pressable style={styles.submitButton} onPress={handleSubmit}>
+                    <ThemedText style={styles.submitText}>Submit</ThemedText>
+                </Pressable>
             }
 
             {playback && error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
