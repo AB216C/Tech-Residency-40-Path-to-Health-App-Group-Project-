@@ -24,9 +24,10 @@ const VoiceInputModal = () => {
 
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
     const recorderState = useAudioRecorderState(audioRecorder);
-    const [recordingUri, setRecordingUri] = useState(null);
     const player = useAudioPlayer(recordingUri ? { uri: recordingUri } : null);
     const playerStatus = useAudioPlayerStatus(player);
+
+    const [recordingUri, setRecordingUri] = useState(null);
     const [playback, setPlayback] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [error, setError] = useState("");
@@ -182,10 +183,9 @@ const VoiceInputModal = () => {
             <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
             <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your recording will be transcribed to text. You may make any edits to the entry before submission. Entry will then be translated into medical terms for analysis and saved in your Journal.</ThemedText>
 
-            <Spacer />
-
             {!playback && 
                 <>
+                    <Spacer />
                     <TouchableOpacity
                         style={[styles.button, recorderState.isRecording && styles.recordingButton]}
                         onPress={recorderState.isRecording ? stopRecording : startRecording}
@@ -265,6 +265,7 @@ const VoiceInputModal = () => {
             borderRadius: 20,
             width: "90%",
             padding: 20,
+            maxHeight: "80%",
         },
         title: { 
             fontSize: 20, 
