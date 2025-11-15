@@ -59,7 +59,7 @@ const VoiceInputModal = () => {
                 type: 'audio/m4a',
             })
 
-            const transcribed = await fetch(`${EXPO_PUBLIC_API_URL}/v1/whisper/transcribe`, {
+            const transcribed = await fetch(`${EXPO_PUBLIC_API_URL}/whisper/transcribe`, {
                 method: 'POST',
                 body: formData
             })
@@ -153,7 +153,7 @@ const VoiceInputModal = () => {
 
     const handleSubmit = async () => {
         try {
-            const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, {
+            const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({

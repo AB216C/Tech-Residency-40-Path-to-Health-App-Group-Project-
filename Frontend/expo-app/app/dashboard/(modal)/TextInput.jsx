@@ -13,7 +13,7 @@ const TextInputModal = () => {
 
   const handleSubmit = async () => {
     try {
-      const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, {
+      const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({

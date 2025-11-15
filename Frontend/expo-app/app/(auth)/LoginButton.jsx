@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Dimensions } from 'react-native';
-import {useUser} from '../../hooks/useUser'
+import { useUser } from '../../hooks/useUser';
 import ThemedView from '../../components/ThemedView';
 import ThemedText from '../../components/ThemedText';
 import Spacer from '../../components/Spacer';
 
 const LoginButton = () => {
-    const {login} = useUser();
+  const { user, login, logout } = useUser();
 
     return (
         <ThemedView style={styles.fullScreenContainer} safe='true'>
@@ -14,22 +14,24 @@ const LoginButton = () => {
             <ThemedText style={styles.subtitle}>Please log in to access your app features</ThemedText>
             <Spacer />
 
-            <Pressable 
-                style={({pressed}) => [
-                    styles.loginButton,
-                    pressed && styles.pressedButton
-                ]}
-                onPress={login}
-            >
-                <ThemedText style={styles.buttonText}>Login</ThemedText>
-            </Pressable>
-        </ThemedView>
-    )
-}
+      <Pressable
+        style={({ pressed }) => [
+          styles.loginButton,
+          pressed && styles.pressedButton,
+        ]}
+        onPress={user ? logout : login}
+      >
+        <ThemedText style={styles.buttonText}>
+          {user ? 'Logout' : 'Login'}
+        </ThemedText>
+      </Pressable>
+    </ThemedView>
+  );
+};
 
 export default LoginButton;
 
-const {width: screenWidth} = Dimensions.get('window');
+const { width: screenWidth } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
     scrollContent: {

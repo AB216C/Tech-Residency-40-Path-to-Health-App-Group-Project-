@@ -13,7 +13,7 @@ const Journal = () => {
     const [entries, setEntries] = useState([]);
 
     const fetchEntries = async () => {
-        const response = await fetch(`${EXPO_PUBLIC_API_URL}/v1/entries`, { method: 'GET' })
+        const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { method: 'GET' })
 
         if (!response.ok) {
             throw new Error("Error fetching entries");

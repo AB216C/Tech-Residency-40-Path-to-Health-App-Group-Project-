@@ -49,12 +49,11 @@ https://www.docker.com/products/docker-desktop
     - Have someone check the changes and merge the branch to the dev branch
     - Github should then say it is safe to delete the feature branch, delete the feature branch
 
+ BackendAPI and ios emulator: http://localhost:5500/v1
 
+ Since we are using android emulator, the api was changed to:http://10.0.2.2:5500/v1
 
- BackendAPI:http://localhost:5500/v1
-
- Since we are using emulator, the api was changed to:http://10.0.2.2:5500/v1
-
+## Update your .env file with the correct backend api. See .env.example for help.
 
 # Jenny: Mac commands to run app on android emulator
 1. Pull latest code
