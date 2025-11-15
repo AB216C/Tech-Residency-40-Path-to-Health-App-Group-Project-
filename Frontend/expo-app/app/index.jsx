@@ -10,6 +10,10 @@ import BackendAPI from './testBackendAPI.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
 
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+
 // Important for auth0 to work
 WebBrowser.maybeCompleteAuthSession();
 
@@ -18,8 +22,27 @@ const Index = () => {
     const router = useRouter();
 
     useEffect (() => {
+        const getUser = async () => {
+            // const res = await fetch(`${EXPO_PUBLIC_API_URL}/v1/users/${user.sub}`);
+            // console.log(res)
+            // if (res.status === 422) {
+            //     router.push({
+            //         pathname: "/CompleteProfile",
+            //         params: {
+            //             sub: user.sub,
+            //             email: user.email,
+            //             name: user.name ?? "",
+            //         },
+            //     });
+            // } else {
+            //     router.push('/dashboard');
+            // }
+
+            router.push('/dashboard');
+        }
+
         if (authChecked && user) {
-            router.replace('/dashboard');
+            getUser();
         }
     }, [authChecked, user]);
 

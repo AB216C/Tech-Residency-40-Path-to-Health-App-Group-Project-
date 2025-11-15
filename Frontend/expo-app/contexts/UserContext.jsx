@@ -76,14 +76,14 @@ export const UserProvider = ({children}) => {
                 const code = queryParams?.code;
 
                 if (code) {
-                    const r = await getAccessToken(code);
+                    await getAccessToken(code);
                 }
             }
+
             setLoading(false);
         } catch (error) {
             console.error("Login error: ", error)
         }
-        
     }
 
     const getAccessToken = async (code) => {

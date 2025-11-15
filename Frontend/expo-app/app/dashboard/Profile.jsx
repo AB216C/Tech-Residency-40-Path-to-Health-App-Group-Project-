@@ -1,26 +1,41 @@
+import { useEffect, useState } from 'react';
 import Spacer from '../../components/Spacer';
 import ThemedText from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import { useUser } from '../../hooks/useUser';
 import { Image, Text, StyleSheet, Dimensions, Pressable, ActivityIndicator } from 'react-native';
+import Constants from 'expo-constants';
+import getUser from '../../components/getUser';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const {width: screenWidth} = Dimensions.get('window');
 
 const Profile = () => {
     const { user, logout, loading, deleteUser } = useUser();
+    // const [userData, setUserData] = useState(null);
+
+    // useEffect(() => {
+    //     const fetchUserData = async () => {
+    //         const userData = await getUser();
+
+    //         if (!userData) {
+    //             console.log("error fetching user data");
+    //         }
+    //         setUserData(userData);
+    //     }
+        
+    //     fetchUserData();
+    // }, [])
 
     return (
         <ThemedView safe='true' style={styles.fullScreenContainer}>
             <ThemedText title='true'>Account</ThemedText>
-            <Image source={user.picture}></Image>
-            <ThemedText style={styles.settings}>
+
+            {/* <ThemedText style={styles.settings}>
                 <ThemedText style={{fontWeight: 'bold', textAlign: 'left'}}>Name: </ThemedText>
-                {user.name}
-            </ThemedText>
-            <ThemedText style={styles.settings}>
-                <ThemedText style={{fontWeight: 'bold'}}>Nickname: </ThemedText>
-                {user.nickname}
-            </ThemedText>
+                {userData.first_name} {userData.last_name}
+            </ThemedText> */}
             <ThemedText style={styles.settings}>
                 <ThemedText style={{fontWeight: 'bold'}}>Email: </ThemedText>
                 {user.email}
