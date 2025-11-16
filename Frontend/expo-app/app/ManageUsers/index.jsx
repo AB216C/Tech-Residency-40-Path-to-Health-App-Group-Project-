@@ -4,7 +4,9 @@ import axios from 'axios';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-const API_BASE = 'http://10.0.2.2:5500/v1';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function ManageUsers() {
   const [users, setUsers] = useState([]);
@@ -17,7 +19,7 @@ export default function ManageUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE}/users`);
+      const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users`);
       setUsers(res.data);
       setFiltered(res.data);
     } catch (error) {
@@ -79,7 +81,7 @@ export default function ManageUsers() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await axios.delete(`${API_BASE}/users/${id}`);
+              await axios.delete(`${EXPO_PUBLIC_API_URL}/users/${id}`);
               setUsers((prev) => prev.filter((u) => u.id !== id)); // instantly remove deleted user
             } catch (error) {
               console.error('Delete error:', error.message);

@@ -49,12 +49,11 @@ https://www.docker.com/products/docker-desktop
     - Have someone check the changes and merge the branch to the dev branch
     - Github should then say it is safe to delete the feature branch, delete the feature branch
 
+ BackendAPI and ios emulator: http://localhost:5500/v1
 
+ Since we are using android emulator, the api was changed to:http://10.0.2.2:5500/v1
 
- BackendAPI:http://localhost:5500/v1
-
- Since we are using emulator, the api was changed to:http://10.0.2.2:5500/v1
-
+## Update your .env file with the correct backend api. See .env.example for help.
 
 # Jenny: Mac commands to run app on android emulator
 1. Pull latest code
@@ -77,3 +76,13 @@ https://www.docker.com/products/docker-desktop
 9. Run `npm run setup:android` (runs the Frontend/expo-app/setup.sh script which is specific for macs but may work on Windows WSL or Git Bash)
 10. Run `npm run android`
     - Should redirect you to the emulator and open the app
+
+For ios emulator on mac:
+1. Download XCode and agree to terms. In "Settings" -> "Components" -> "Platform Support" -> Download iOS.
+2. Open Simulator or `open -a Simulator`
+3. There may not be a screen that pops up. Go to the menu bar at the top, File -> Open Simulator -> choose one to start up the simulator
+4. Make sure docker is started. Make sure Frontend and Backend is running. 
+5. Go to this app directory: `cd elre/Frontend/expo-app`
+6. Run `npm install` locally
+7. Run `npx expo prebuild` (if not done previously)
+8. Run `npm run ios`

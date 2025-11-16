@@ -1,4 +1,4 @@
-import {StyleSheet, View, TouchableOpacity } from 'react-native';
+import {StyleSheet, View, Pressable, Text } from 'react-native';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
@@ -13,11 +13,11 @@ const NewEntry = () => {
     const router = useRouter();
 
     const onPressSpeak = () => {
-        router.navigate('/dashboard/input/VoiceInput');
+        router.push('/dashboard/(modal)/VoiceInput');
     }
 
     const onPressText = () => {
-        router.navigate('/dashboard/input/TextInput');
+        router.push('/dashboard/(modal)/TextInput');
     }
 
     return (
@@ -25,21 +25,27 @@ const NewEntry = () => {
             <ThemedText title='true' style={{textAlign: 'center'}}>Welcome {user.nickname}!</ThemedText>
             <Spacer height={40}/>
             
-            <TouchableOpacity onPress={onPressSpeak}>
-                <View style={styles.semiCircleTop}>
-                    <FontAwesome name="microphone" size={50} color="black" />
-                    <ThemedText style={styles.buttonText}>Speak</ThemedText>
-                </View>
-            </TouchableOpacity>
+            <Pressable 
+                onPress={onPressSpeak}
+                style={({ pressed }) => [
+                    styles.semiCircleTop,
+                    pressed && styles.buttonPressed,
+                ]}
+            >
+                <Text style={styles.buttonText}><FontAwesome name="microphone" size={50} color="black" />{"\n"}Speak</Text>
+            </Pressable>
 
-            <Spacer height={7}/>
+            <Spacer height={15}/>
 
-            <TouchableOpacity onPress={onPressText}>
-                <View style={styles.semiCircleBottom}>
-                    <FontAwesome6 name="keyboard" size={50} color="black" />
-                    <ThemedText style={styles.buttonText}>Text</ThemedText>
-                </View>
-            </TouchableOpacity>
+            <Pressable 
+                onPress={onPressText}
+                style={({ pressed }) => [
+                    styles.semiCircleBottom,
+                    pressed && styles.buttonPressed,
+                ]}
+            >
+                <Text style={styles.buttonText}><FontAwesome6 name="keyboard" size={50} color="black" />{"\n"}Type</Text>
+            </Pressable>
         </ThemedView>
     );
 }
@@ -59,39 +65,45 @@ const styles = StyleSheet.create({
     semiCircleTop: {
         width: 300, 
         height: 150, 
-        backgroundColor: '#fff050ff',
+        backgroundColor: '#3aa9f3ff',
         borderTopLeftRadius: 150, 
         borderTopRightRadius: 150, 
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 3,
-        borderColor: "#a6a6a6ff",
+        borderColor: "#3aa9f3ff",
         shadowColor: "#000000ff",
         shadowOpacity: 0.5,
         shadowRadius: 3,
         shadowOffset: {width: 0, height: 1},
-        elevation: 5,
+        elevation: 1,
     },
     semiCircleBottom: {
         width: 300,
         height: 150,
-        backgroundColor: "#fff050ff",
+        backgroundColor: "#3aa9f3ff",
         borderBottomLeftRadius: 150,
         borderBottomRightRadius: 150,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 3,
-        borderColor: "#a6a6a6ff",
+        borderColor: "#3aa9f3ff",
         shadowColor: "#000000ff",
         shadowOpacity: 0.5,
         shadowRadius: 3,
         shadowOffset: {width: 0, height: 1},
-        elevation: 5
+        elevation: 1
     },
     buttonText: {
         color: 'black',
         fontSize: 30,
         fontWeight: 'bold',
         textAlign: "center",
-    }
+    },
+    buttonPressed: {
+        backgroundColor: '#88cfffff',
+        borderColor: "#88cfffff",
+        transform: [{scale: 0.95}]
+    },
+
 });

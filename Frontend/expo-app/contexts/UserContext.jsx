@@ -5,6 +5,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import * as Linking from "expo-linking";
 
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+
 export const UserContext = createContext();
 
 export const UserProvider = ({children}) => {
@@ -63,7 +67,7 @@ export const UserProvider = ({children}) => {
         try {
             setLoading(true);
             const result = await WebBrowser.openAuthSessionAsync(
-                "http://10.0.2.2:5500/v1/auth/login",
+                `${EXPO_PUBLIC_API_URL}/auth/login`,
                 redirectUri
             );
 
@@ -84,7 +88,7 @@ export const UserProvider = ({children}) => {
 
     const getAccessToken = async (code) => {
         try {
-            const accessTokenRes = await fetch(`http://10.0.2.2:5500/v1/auth/token?code=${code}`, { method: 'GET'});
+            const accessTokenRes = await fetch(`${EXPO_PUBLIC_API_URL}/auth/token?code=${code}`, { method: 'GET'});
             
             if (accessTokenRes.ok) {
                 const accessTokenJSON = await accessTokenRes.json();
@@ -104,7 +108,7 @@ export const UserProvider = ({children}) => {
     const logout = async () => {
         setLoading(true);
         try {
-            await fetch(("http://10.0.2.2:5500/v1/auth/logout"), {method: 'GET'});
+            await fetch((`${EXPO_PUBLIC_API_URL}/auth/logout`), {method: 'GET'});
 
             if (!isWeb) {
                 await SecureStore.deleteItemAsync("accessToken");
@@ -123,13 +127,12 @@ export const UserProvider = ({children}) => {
     const deleteUser = async () => {
         try {
 
-        } catch (error) {
-
-        } finally {
             await SecureStore.deleteItemAsync("accessToken");
             await SecureStore.deleteItemAsync("idToken");
             setUser(null);
             setLoading(false);
+        } catch (error) {
+
         }
     }
 

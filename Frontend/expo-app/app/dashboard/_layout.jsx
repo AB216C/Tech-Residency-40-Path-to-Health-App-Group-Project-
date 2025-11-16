@@ -52,12 +52,12 @@ const DashboardLayout = () => {
                     )}}
                 />
                 <Tabs.Screen 
-                    name='input/TextInput'
-                    options={{href: null, headerShown: false}}
+                    name='(modal)/TextInput'
+                    options={{presentation: "modal", href: null, headerShown: false}}
                 />
                 <Tabs.Screen 
-                    name='input/VoiceInput'
-                    options={{href: null, headerShown: false}}
+                    name='(modal)/VoiceInput'
+                    options={{presentation: "modal", href: null, headerShown: false}}
                 />
             </Tabs>
         </UserOnly>
