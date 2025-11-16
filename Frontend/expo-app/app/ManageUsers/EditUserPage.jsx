@@ -3,7 +3,9 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityInd
 import axios from 'axios';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-const API_BASE = 'http://10.0.2.2:5500/v1';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function EditUserPage() {
   const { id } = useLocalSearchParams();
@@ -14,7 +16,7 @@ export default function EditUserPage() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const res = await axios.get(`${API_BASE}/users/${id}`);
+        const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users/${id}`);
         setForm(res.data);
       } catch {
         Alert.alert('Error', 'Failed to load user');
@@ -32,7 +34,7 @@ export default function EditUserPage() {
     }
 
     try {
-      await axios.put(`${API_BASE}/users/${id}`, form);
+      await axios.put(`${EXPO_PUBLIC_API_URL}/users/${id}`, form);
       Alert.alert('Success', 'User updated successfully');
       router.back();
     } catch {

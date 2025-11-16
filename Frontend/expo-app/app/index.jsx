@@ -29,7 +29,7 @@ export default function Index () {
     }
 
   return (
-    <View style={styles.container}>
+    <ThemedView safe={true} style={styles.container}>
       <Text style={styles.title}>Welcome to the App</Text>
       <Spacer />
 
@@ -40,14 +40,14 @@ export default function Index () {
 
       <TestBackendAPI/>
 
-    </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#ffffffff',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 30,
@@ -57,20 +57,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1e293b',
     marginBottom: 20,
-  },
-  manageButton: {
-    backgroundColor: '#2563eb',
-    paddingVertical: 14,
-    paddingHorizontal: 30,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  manageText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  }
 });

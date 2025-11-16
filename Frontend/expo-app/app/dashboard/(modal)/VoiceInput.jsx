@@ -14,6 +14,7 @@ import {
     useAudioPlayerStatus
 } from 'expo-audio';
 import * as FileSystem from 'expo-file-system';
+import Toast from "react-native-toast-message";
 import Spacer from "../../../components/Spacer";
 import Constants from 'expo-constants';
 
@@ -24,10 +25,10 @@ const VoiceInputModal = () => {
 
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
     const recorderState = useAudioRecorderState(audioRecorder);
+    const [recordingUri, setRecordingUri] = useState(null);
     const player = useAudioPlayer(recordingUri ? { uri: recordingUri } : null);
     const playerStatus = useAudioPlayerStatus(player);
 
-    const [recordingUri, setRecordingUri] = useState(null);
     const [playback, setPlayback] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [error, setError] = useState("");
@@ -94,7 +95,7 @@ const VoiceInputModal = () => {
             setPlayback(false);
         })();
     }, []);
-    
+
     const closeModal = () => {
         reset();
         router.back();
@@ -166,6 +167,19 @@ const VoiceInputModal = () => {
             }
 
             closeModal();
+
+            Toast.show({
+                type: 'success',
+                text1: 'Entry saved!',
+                text2: 'Click here to view your Journal',
+                visibilityTime: 5000,
+                position: 'top',
+                onPress: () => {
+                    Toast.hide();
+                    router.replace('dashboard/Journal');
+                },
+            });
+
         } catch (error) {
             console.log("Error creating entry: ", error);
             setError("Error creating entry. Please try again.")
@@ -234,8 +248,8 @@ const VoiceInputModal = () => {
                     placeholder='No transcription'
                 />
             }
-            {!transcribing && playback && text &&
-                <Pressable style={styles.submitButton} onPress={handleSubmit}>
+            {!transcribing && playback &&
+                <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed, !text && { opacity: 0.4 }]} onPress={handleSubmit} disabled={!text}>
                     <ThemedText style={styles.submitText}>Submit</ThemedText>
                 </Pressable>
             }
@@ -245,7 +259,6 @@ const VoiceInputModal = () => {
             <Pressable style={styles.textButton} onPress={redirectToTypingModal}>
                 <ThemedText style={styles.textButtonText}><FontAwesome6 name="keyboard" size={20} color="black" /> Use text instead</ThemedText>
             </Pressable>
-
         </Pressable>
         </Pressable>
     );
@@ -265,7 +278,7 @@ const VoiceInputModal = () => {
             borderRadius: 20,
             width: "90%",
             padding: 20,
-            maxHeight: "80%",
+            maxHeight: "85%",
         },
         title: { 
             fontSize: 20, 
@@ -317,7 +330,7 @@ const VoiceInputModal = () => {
             borderRadius: 10,
             padding: 10,
             textAlignVertical: "top",
-            height: 200,
+            height: "30%",
         },
         textButton: {
             marginTop: 10,

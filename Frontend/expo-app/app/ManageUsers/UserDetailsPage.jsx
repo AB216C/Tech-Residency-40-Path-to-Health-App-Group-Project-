@@ -3,7 +3,9 @@ import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Alert } fr
 import axios from 'axios';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-const API_BASE = 'http://10.0.2.2:5500/v1';
+import Constants from 'expo-constants';
+
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function UserDetailsPage() {
   const { id } = useLocalSearchParams();
@@ -13,7 +15,7 @@ export default function UserDetailsPage() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get(`${API_BASE}/users/${id}`);
+        const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users/${id}`);
         setUser(res.data);
       } catch {
         Alert.alert('Error', 'Failed to load user details');

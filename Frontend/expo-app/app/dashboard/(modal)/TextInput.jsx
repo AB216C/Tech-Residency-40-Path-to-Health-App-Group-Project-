@@ -3,6 +3,7 @@ import { Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import Toast from "react-native-toast-message";
 import Constants from 'expo-constants';
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
@@ -10,6 +11,7 @@ const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 const TextInputModal = () => {
   const router = useRouter();
   const [text, setText] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = async () => {
     try {
@@ -22,13 +24,27 @@ const TextInputModal = () => {
       })
 
       if (!response.ok) {
-        throw new Error("error");
+        throw new Error("error creating entry");
       }
+
+      closeModal();
+
+      Toast.show({
+          type: 'success',
+          text1: 'Entry saved!',
+          text2: 'Click here to view your Journal',
+          visibilityTime: 5000,
+          position: 'top',
+          onPress: () => {
+            Toast.hide();
+            router.replace('dashboard/Journal');
+          },
+      });
+
     } catch (error) {
       console.log("Error creating entry: ", error);
+      setError("Error creating entry. Please try again.")
     }
-    
-    closeModal();
   };
 
   const closeModal = () => {
@@ -63,11 +79,11 @@ const TextInputModal = () => {
 
         <Pressable onPress={() => {setText("")}} style={({pressed}) => [styles.resetButton, pressed && styles.buttonPressed]}><Text style={styles.resetText}>Reset</Text></Pressable>
 
-        {text && 
-          <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed]} onPress={handleSubmit}>
-            <ThemedText style={styles.submitText}>Submit</ThemedText>
-          </Pressable>
-        }
+        <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed, !text && { opacity: 0.4 }]} onPress={handleSubmit} disabled={!text}>
+          <ThemedText style={styles.submitText}>Submit</ThemedText>
+        </Pressable>
+
+        {error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
 
         <Pressable style={({pressed}) => [styles.voiceButton, pressed && styles.buttonPressed]} onPress={redirectToVoiceModal}>
           <ThemedText style={styles.voiceButtonText}><FontAwesome name="microphone" size={20} color="black" /> Use voice instead</ThemedText>

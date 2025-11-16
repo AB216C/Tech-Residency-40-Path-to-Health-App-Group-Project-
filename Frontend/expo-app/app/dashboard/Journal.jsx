@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import ThemedText from "../../components/ThemedText";
 import ThemedView from "../../components/ThemedView";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, ScrollView } from "react-native";
 import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
@@ -59,19 +59,24 @@ const Journal = () => {
 
             <Spacer />
 
-            {entries && entries.length > 0 ? 
-                <View style={styles.container}>
-                    {sortedDates.map((date) => (
-                        <View key={date}>
-                            <JournalEntries  date={date} entries={groupedEntries[date]} />
-                        </View>
-                        
-                    ))}
-                </View>
-                : <View style={[styles.container, {alignItems: 'center'}]}>
-                    <Text>No Entries Found.</Text>
-                </View>
-            }
+            <ScrollView 
+                contentContainerStyle={{ paddingBottom: 30, width: "100%" }}
+                style={{ flex: 1, width: "90%", borderRadius: 10 }}
+            >
+                {entries && entries.length > 0 ? 
+                    <View style={styles.container}>
+                        {sortedDates.map((date) => (
+                            <View key={date}>
+                                <JournalEntries  date={date} entries={groupedEntries[date]} />
+                            </View>
+                            
+                        ))}
+                    </View>
+                    : <View style={[styles.container, {alignItems: 'center'}]}>
+                        <Text>No Entries Found.</Text>
+                    </View>
+                }
+            </ScrollView>
         </ThemedView>
     )
 }
@@ -81,9 +86,10 @@ export default Journal;
 const styles = StyleSheet.create({
     fullScreenContainer: {
         flex: 1,
-        alignItems: 'center'
+        alignItems: 'center',
+        width: "100%"
     },
     container: {
-        width: "90%",
+        width: "100%"
     }
 })

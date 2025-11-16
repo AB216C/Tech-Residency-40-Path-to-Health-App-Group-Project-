@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import axios from 'axios';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 
-const API_BASE = 'http://10.0.2.2:5500/v1';
+const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function CreateUserPage() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function CreateUserPage() {
 
     setLoading(true);
     try {
-      await axios.post(`${API_BASE}/users`, form);
+      await axios.post(`${EXPO_PUBLIC_API_URL}/users`, form);
       Alert.alert('Success', 'User created successfully');
       router.back();
     } catch (error) {
