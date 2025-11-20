@@ -23,6 +23,27 @@ export const UserProvider = ({children}) => {
         path: '/'
     });
 
+    useEffect(() => {
+        const handleRedirect = async ({ url }) => {
+            const { queryParams } = Linking.parse(url);
+            const code = queryParams?.code;
+
+            if (code) {
+            await getAccessToken(code);
+            }
+        };
+
+        const subscription = Linking.addEventListener("url", handleRedirect);
+
+        Linking.getInitialURL().then(url => {
+            if (url) handleRedirect({ url });
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, []);
+
     // For getting user data (edit in the future with backend endpoints)
     const parseJwt = (token) => {
         try {
@@ -67,7 +88,7 @@ export const UserProvider = ({children}) => {
         try {
             setLoading(true);
             const result = await WebBrowser.openAuthSessionAsync(
-                `${EXPO_PUBLIC_API_URL}/v1/auth/login`,
+                `${EXPO_PUBLIC_API_URL}/auth/login`,
                 redirectUri
             );
 
@@ -88,7 +109,7 @@ export const UserProvider = ({children}) => {
 
     const getAccessToken = async (code) => {
         try {
-            const accessTokenRes = await fetch(`${EXPO_PUBLIC_API_URL}/v1/auth/token?code=${code}`, { method: 'GET'});
+            const accessTokenRes = await fetch(`${EXPO_PUBLIC_API_URL}/auth/token?code=${code}`, { method: 'GET'});
             
             if (accessTokenRes.ok) {
                 const accessTokenJSON = await accessTokenRes.json();
@@ -104,11 +125,33 @@ export const UserProvider = ({children}) => {
         }
     }
 
+    const loginMagicLink = async (email) => {
+        try {
+            const res = await fetch(`${EXPO_PUBLIC_API_URL}/auth/register`, {
+                method: 'POST',
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    email: email
+                })
+            })
+
+            if (!res.ok) {
+                throw new Error("error with magic link login")
+            }
+
+            const responseJson = await res.json();
+
+            return responseJson;
+        } catch (error) {
+            console.error("Error: ", error);
+        }
+    }
+
     // LOGOUT
     const logout = async () => {
         setLoading(true);
         try {
-            await fetch((`${EXPO_PUBLIC_API_URL}/v1/auth/logout`), {method: 'GET'});
+            await fetch((`${EXPO_PUBLIC_API_URL}/auth/logout`), {method: 'GET'});
 
             if (!isWeb) {
                 await SecureStore.deleteItemAsync("accessToken");
@@ -137,7 +180,7 @@ export const UserProvider = ({children}) => {
     }
 
     return (
-        <UserContext.Provider value={{user, authChecked, login, logout, deleteUser, loading}}>
+        <UserContext.Provider value={{user, authChecked, login, loginMagicLink, logout, deleteUser, loading}}>
             {children}
         </UserContext.Provider>
     )

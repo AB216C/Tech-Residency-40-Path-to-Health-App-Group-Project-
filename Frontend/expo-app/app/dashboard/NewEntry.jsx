@@ -8,8 +8,6 @@ import ThemedView from '../../components/ThemedView';
 import ThemedText from '../../components/ThemedText';
 import { useRouter } from 'expo-router';
 
-import { useState } from 'react';
-
 const NewEntry = () => {
     const {user} = useUser();
     const router = useRouter();

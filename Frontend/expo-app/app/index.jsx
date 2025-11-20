@@ -2,22 +2,15 @@ import { View, StyleSheet, Text, ScrollView, ActivityIndicator } from 'react-nat
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-
 import LoginButton from './(auth)/LoginButton.jsx';
 import { useUser } from '../hooks/useUser.js';
-
-import BackendAPI from './testBackendAPI.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
+import TestBackendAPI from './testBackendAPI.js';
 
-import Constants from 'expo-constants';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
-
-// Important for auth0 to work
 WebBrowser.maybeCompleteAuthSession();
 
-const Index = () => {
+export default function Index () {
     const {user, authChecked, loading} = useUser();
     const router = useRouter();
 
@@ -38,7 +31,7 @@ const Index = () => {
             //     router.push('/dashboard');
             // }
 
-            router.push('/dashboard');
+            router.push('/dashboard/NewEntry');
         }
 
         if (authChecked && user) {
@@ -55,23 +48,33 @@ const Index = () => {
     }
 
     return (
-        <ScrollView>
-            <View style={styles.fullScreenContainer}>
-                <LoginButton/>
-                <Spacer />
-                <BackendAPI/>
-            </View>
-        </ScrollView>
+        <ThemedView safe={true} style={styles.container}>
+        <Text style={styles.title}>Welcome to the App</Text>
+        <Spacer />
+
+        {/* Auth0 Login Button */}
+        <LoginButton />
+
+        <Spacer />
+
+        <TestBackendAPI/>
+
+        </ThemedView>
     );
 }
 
-export default Index;
-
 const styles = StyleSheet.create({
-    fullScreenContainer: {
+    container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#ffffffff',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: 30,
     },
-})
+    title: {
+        fontSize: 26,
+        fontWeight: '700',
+        color: '#1e293b',
+        marginBottom: 20,
+    }
+});
