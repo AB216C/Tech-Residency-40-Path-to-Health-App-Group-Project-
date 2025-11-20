@@ -7,4 +7,8 @@ python-dotenv
 ffmpeg-python
 python-jose[cryptography]
 python-multipart
+torch==2.3.1+cpu
+--extra-index-url https://download.pytorch.org/whl/cpu
 openai-whisper
+slowapi==0.1.8
+limits==3.7.0
