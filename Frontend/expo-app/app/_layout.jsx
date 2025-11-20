@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { UserProvider } from "../contexts/UserContext";
 import { Stack } from "expo-router";
+import "../i18n";
 
 // const RootLayout = () => {
 //     return (

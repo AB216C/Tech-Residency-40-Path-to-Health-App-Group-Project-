@@ -1,0 +1,9 @@
+{
+  "app": {
+    "title": "My App",
+    "welcome": "Welcome, {{name}}!",
+    "login_button": "Log In",
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages"
+  }
+}

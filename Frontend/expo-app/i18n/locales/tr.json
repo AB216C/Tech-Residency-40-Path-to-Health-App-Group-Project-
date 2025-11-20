@@ -1,0 +1,9 @@
+{
+  "app": {
+    "title": "Uygulamam",
+    "welcome": "Hoşgeldin, {{name}}!",
+    "login_button": "Giriş Yap",
+    "messages_one": "{{count}} mesaj",
+    "messages_other": "{{count}} mesaj"
+  }
+}
