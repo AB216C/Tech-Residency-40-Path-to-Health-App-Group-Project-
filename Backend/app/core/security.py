@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr
@@ -6,33 +6,44 @@ from jose import jwt, jws, ExpiredSignatureError, JWSError, JWTError
 from jose.exceptions import JWTClaimsError
 from typing_extensions import Annotated
 import requests
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from sqlalchemy.orm import Session
 
+from app.api.deps import get_db
+from app.users.schemas import UserCreate
+
+# -----------------------------
+# Rate Limiter
+# -----------------------------
+limiter = Limiter(key_func=get_remote_address)
+
+# -----------------------------
+# Router
+# -----------------------------
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com"
 CLIENT_ID = "lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
 CLIENT_SECRET = "HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
 AUDIENCE = "https://apithreats.com/api/elre"
-REDIRECT_URI = "com.elre.expoapp:///" # "http://10.0.2.2:8000/docs"
+REDIRECT_URI = "http://localhost:8000/docs"  # "com.elre.expoapp:///" 
 
 JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
 jwks = requests.get(JWKS_URL).json().get("keys", [])
 
 security = HTTPBearer()
 
-# -------------------------------
-# Models - move to config.py?
-# -------------------------------
+# -----------------------------
+# Models
+# -----------------------------
 class UserClaims(BaseModel):
     sub: str
     permissions: list[str] = []
 
-class UserRegister(BaseModel):
-    email: EmailStr
-
-# -------------------------------
+# -----------------------------
 # Auth0 Helpers
-# -------------------------------
+# -----------------------------
 def find_public_key(kid):
     for key in jwks:
         if key.get("kid") == kid:
@@ -53,17 +64,18 @@ def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(
     except (ExpiredSignatureError, JWTClaimsError, JWSError, JWTError) as e:
         raise HTTPException(status_code=401, detail=str(e))
 
-# -------------------------------
+# -----------------------------
 # Routes
-# -------------------------------
+# -----------------------------
 @router.get("/protected")
 def protected(user_claims: UserClaims = Depends(validate_token)):
     return user_claims
 
 @router.post("/register")
-def register_user(user: UserRegister):
+@limiter.limit("5/minute")
+def register_user(request: Request, user: UserCreate, db: Session = Depends(get_db)):
     """
-    Start passwordless (magic link) flow using Auth0 passwordless/start endpoint.
+    Send Auth0 magic link for passwordless login.
     """
     url = f"https://{AUTH0_DOMAIN}/passwordless/start"
     payload = {
@@ -81,7 +93,6 @@ def register_user(user: UserRegister):
         raise HTTPException(status_code=502, detail=f"Error contacting Auth0: {exc}")
 
     if res.status_code != 200:
-        print("DEBUG: Auth0 response:", res.status_code, res.text)
         try:
             detail = res.json()
         except ValueError:
@@ -91,7 +102,8 @@ def register_user(user: UserRegister):
     return {"message": f"Magic link sent to {user.email}"}
 
 @router.get("/login")
-def login():
+@limiter.limit("10/minute")
+def login(request: Request):
     return RedirectResponse(
         f"https://{AUTH0_DOMAIN}/authorize"
         f"?response_type=code"
@@ -102,7 +114,8 @@ def login():
     )
 
 @router.get("/token")
-def get_access_token(code: str):
+@limiter.limit("20/minute")
+def get_access_token(request: Request, code: str):
     """
     Exchange authorization code for access token.
     """
@@ -123,7 +136,7 @@ def get_access_token(code: str):
     return response.json()
 
 @router.get("/logout")
-def logout():
+def logout(request: Request):
     return RedirectResponse(
         f"https://{AUTH0_DOMAIN}/v2/logout"
         f"?returnTo={REDIRECT_URI}"
