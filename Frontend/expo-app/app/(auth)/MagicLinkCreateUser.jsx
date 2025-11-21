@@ -5,8 +5,11 @@ import ThemedView from '../../components/ThemedView';
 import ThemedText from '../../components/ThemedText';
 import { useUser } from '../../hooks/useUser';
 import * as WebBrowser from 'expo-web-browser';
+import { useTranslation } from 'react-i18next';
 
 const MagicLinkCreateUser = () => {
+  const {t} = useTranslation();
+
   const router = useRouter();
   const {loginMagicLink, login} = useUser();
 
@@ -16,7 +19,7 @@ const MagicLinkCreateUser = () => {
   
   const handleCreate = async () => {
     if (!email) {
-      Alert.alert('All fields are required');
+      Alert.alert(t('app.fieldsRequired'));
       return;
     }
 
@@ -26,12 +29,12 @@ const MagicLinkCreateUser = () => {
       const response = loginMagicLink(email);
 
       if (!response) {
-        Alert.alert('Error', 'Error sending magic link. Please try again.');
+        Alert.alert(t('app.error'), t('app.errorSendingMagicLink'));
       }
       setSuccess(true);
     } catch (error) {
       console.error(error.message);
-      Alert.alert('Error', 'Failed to create user');
+      Alert.alert(t('app.error'), t('app.createUserError'));
     } finally {
       setLoading(false);
     }
@@ -46,9 +49,9 @@ const MagicLinkCreateUser = () => {
 
   return (
     <ThemedView safe={true} style={styles.container}>
-      <ThemedText style={styles.title}>Enter Email</ThemedText>
+      <ThemedText style={styles.title}>{t('app.enterEmail')}</ThemedText>
       <TextInput
-        placeholder="Email"
+        placeholder={t('app.email')}
         style={styles.input}
         keyboardType="email-address"
         value={email}
@@ -58,7 +61,7 @@ const MagicLinkCreateUser = () => {
       {!success && 
       <>
         <Pressable style={({pressed}) => [styles.button, pressed && styles.pressedButton]} onPress={handleCreate} disabled={loading}>
-          {loading ? <ActivityIndicator color="#000000ff" /> : <Text style={styles.buttonText}>Send Magic Link</Text>}
+          {loading ? <ActivityIndicator color="#000000ff" /> : <Text style={styles.buttonText}>{t('app.sendMagicLink')}</Text>}
         </Pressable>
 
       </>
@@ -66,12 +69,12 @@ const MagicLinkCreateUser = () => {
 
       { success && 
         <>
-          <ThemedText style={styles.successText}>{`Magic Link sent to ${email}. \n\nPlease use the browser on this mobile device to open the link. You will be redirected back to the app after clicking the email.`}</ThemedText>
+          <ThemedText style={styles.successText}>{t('app.magicLinkSentMessage', {email})}</ThemedText>
         </>
       }
 
       <Pressable style={({pressed}) => [styles.alternativeButton, pressed && styles.pressedAlternativeButton]} onPress={handleRedirect} disabled={loading}>
-          {success ? <Text style={styles.alternativeButtonText}>If you are experiencing issues with the magic link, <Text style={{textDecorationLine: "underline"}}>click here</Text> to go back and use username and password instead.</Text> : <Text style={[styles.alternativeButtonText, {textDecorationLine: "underline"}]}>Back</Text>}
+          <Text style={styles.alternativeButtonText}>{t('app.back')}</Text>
         </Pressable>
 
     </ThemedView>
@@ -127,8 +130,9 @@ const styles = StyleSheet.create({
   },
   alternativeButtonText: {
     fontWeight: 600,
-    fontSize: 14,
-    textAlign: "center"
+    fontSize: 16,
+    textAlign: "center",
+    textDecorationLine: "underline"
   },
   successText: {
     fontSize: 16,

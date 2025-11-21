@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#09098f',
     padding: 15,
     borderRadius: 10,
-    width: '80%',
+    width: '60%',
     alignItems: 'center',
     marginBottom: 20,
   },

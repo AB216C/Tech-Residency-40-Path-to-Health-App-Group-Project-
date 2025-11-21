@@ -4,11 +4,12 @@ const JournalEntryComponent = ({entry}) => {
 
     const date = new Date(entry.captured_at + "Z");
 
-    const date_formatted = date.toLocaleString("en-US", {
-        hour: "numeric",
+    const date_formatted = date.toLocaleString(undefined, {
+        hour: "2-digit",
         minute: "2-digit",
+        hour12: false,
     });
-
+    
     return(
         <View style={styles.container}>
             <Text style={{margin: 10, width: 60}}>{date_formatted}</Text>

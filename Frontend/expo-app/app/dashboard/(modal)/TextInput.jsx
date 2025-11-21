@@ -5,10 +5,13 @@ import ThemedText from "../../../components/ThemedText";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Toast from "react-native-toast-message";
 import Constants from 'expo-constants';
+import { useTranslation } from "react-i18next";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const TextInputModal = () => {
+  const {t} = useTranslation();
+
   const router = useRouter();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -31,8 +34,8 @@ const TextInputModal = () => {
 
       Toast.show({
           type: 'success',
-          text1: 'Entry saved!',
-          text2: 'Click here to view your Journal',
+          text1: t('app.toastText1'),
+          text2: t('app.toastText2'),
           visibilityTime: 5000,
           position: 'top',
           onPress: () => {
@@ -43,7 +46,7 @@ const TextInputModal = () => {
 
     } catch (error) {
       console.log("Error creating entry: ", error);
-      setError("Error creating entry. Please try again.")
+      setError(t('app.errorCreatingEntry'))
     }
   };
 
@@ -64,12 +67,12 @@ const TextInputModal = () => {
           <Text style={styles.closeText}>×</Text>
         </Pressable>
 
-        <ThemedText style={styles.title}>How are you doing today?</ThemedText>
-        <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
-        <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your entry will be translated into medical terms for analysis upon submit.</ThemedText>
+        <ThemedText style={styles.title}>{t('app.newEntryTitle')}</ThemedText>
+        <ThemedText style={styles.subtext}>{t('app.newEntrySubtext')}</ThemedText>
+        <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>{t('app.newEntrySubtext3Text')}</ThemedText>
         <TextInput
           style={styles.input}
-          placeholder="Begin typing..."
+          placeholder={t('app.textPlaceholder')}
           multiline
           value={text}
           onChangeText={setText}
@@ -77,16 +80,16 @@ const TextInputModal = () => {
           textAlignVertical="top"
         />
 
-        <Pressable onPress={() => {setText("")}} style={({pressed}) => [styles.resetButton, pressed && styles.buttonPressed]}><Text style={styles.resetText}>Reset</Text></Pressable>
+        <Pressable onPress={() => {setText("")}} style={({pressed}) => [styles.resetButton, pressed && styles.buttonPressed]}><Text style={styles.resetText}>{t('app.reset')}</Text></Pressable>
 
         <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed, !text && { opacity: 0.4 }]} onPress={handleSubmit} disabled={!text}>
-          <ThemedText style={styles.submitText}>Submit</ThemedText>
+          <ThemedText style={styles.submitText}>{t('app.submit')}</ThemedText>
         </Pressable>
 
         {error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
 
         <Pressable style={({pressed}) => [styles.voiceButton, pressed && styles.buttonPressed]} onPress={redirectToVoiceModal}>
-          <ThemedText style={styles.voiceButtonText}><FontAwesome name="microphone" size={20} color="black" /> Use voice instead</ThemedText>
+          <ThemedText style={styles.voiceButtonText}><FontAwesome name="microphone" size={20} color="black" />{t('app.useVoiceInstead')}</ThemedText>
         </Pressable>
       </Pressable>
     </Pressable>

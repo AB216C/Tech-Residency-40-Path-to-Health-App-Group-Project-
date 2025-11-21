@@ -6,6 +6,7 @@ import { useUser } from '../../hooks/useUser';
 import { Image, StyleSheet, Dimensions, Pressable, ActivityIndicator } from 'react-native';
 import Constants from 'expo-constants';
 import getUser from '../../components/getUser';
+import { useTranslation } from 'react-i18next';
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 import { useRouter } from 'expo-router';
@@ -27,7 +28,8 @@ const adminEmails = [
 ];
 
 const Profile = () => {
-  const { user, logout, loading, deleteUser } = useUser();
+    const { t } = useTranslation();
+    const { user, logout, loading, deleteUser } = useUser();
     // const [userData, setUserData] = useState(null);
 
     // useEffect(() => {
@@ -48,22 +50,22 @@ const Profile = () => {
 
   return (
     <ThemedView safe="true" style={styles.fullScreenContainer}>
-      <ThemedText title="true">Account</ThemedText>
+      <ThemedText title="true">{t("app.account")}</ThemedText>
 
       {user?.picture && (
         <Image source={{ uri: user.picture }} style={styles.profileImage} />
       )}
 
       <ThemedText style={styles.settings}>
-        <ThemedText style={styles.bold}>Name: </ThemedText>
+        <ThemedText style={styles.bold}>{t("app.name")}: </ThemedText>
         {user.name}
       </ThemedText>
       <ThemedText style={styles.settings}>
-        <ThemedText style={styles.bold}>Nickname: </ThemedText>
+        <ThemedText style={styles.bold}>{t("app.nickname")}: </ThemedText>
         {user.nickname}
       </ThemedText>
       <ThemedText style={styles.settings}>
-        <ThemedText style={styles.bold}>Email: </ThemedText>
+        <ThemedText style={styles.bold}>{t("app.email")}: </ThemedText>
         {user.email}
       </ThemedText>
 
@@ -77,7 +79,7 @@ const Profile = () => {
         ]}
         onPress={logout}
       >
-        <ThemedText style={styles.buttonText}>Logout</ThemedText>
+        <ThemedText style={styles.buttonText}>{t("app.logout")}</ThemedText>
       </Pressable>
 
       {/* Delete Account Button */}
@@ -88,7 +90,7 @@ const Profile = () => {
         ]}
         onPress={deleteUser}
       >
-        <ThemedText style={styles.deleteAccountButton}>Delete Account</ThemedText>
+        <ThemedText style={styles.deleteAccountButton}>{t("app.deleteAccount")}</ThemedText>
       </Pressable>
 
       {/* Admin-only Manage Users Button */}
@@ -100,7 +102,7 @@ const Profile = () => {
           ]}
           onPress={() => router.push('/ManageUsers')}
         >
-          <ThemedText style={styles.manageText}>Manage Users</ThemedText>
+          <ThemedText style={styles.manageText}>{t("app.manageUsers")}</ThemedText>
         </Pressable>
       )}
 

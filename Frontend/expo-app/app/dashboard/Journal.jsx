@@ -6,10 +6,12 @@ import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
+import { useTranslation } from "react-i18next";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const Journal = () => {
+    const { i18n, t } = useTranslation();
     const [entries, setEntries] = useState([]);
 
     const fetchEntries = async () => {
@@ -35,13 +37,18 @@ const Journal = () => {
 
     const groupByDate = (entries) => {
         const groups = {};
+
+        const formatter = new Intl.DateTimeFormat(i18n.language, {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        });
+
         entries.forEach((entry) => {
             const date = new Date(entry.captured_at + "Z");
-            const entryDate = date.toLocaleString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-            });
+
+            const entryDate = formatter.format(date);
+
             if (!groups[entryDate]) groups[entryDate] = [];
             groups[entryDate].push(entry);
         });
@@ -55,7 +62,7 @@ const Journal = () => {
 
     return (
         <ThemedView safe='true' style={styles.fullScreenContainer}>
-            <ThemedText title='true'>Journal</ThemedText>
+            <ThemedText title='true'>{t('app.journal')}</ThemedText>
 
             <Spacer />
 
@@ -73,7 +80,7 @@ const Journal = () => {
                         ))}
                     </View>
                     : <View style={[styles.container, {alignItems: 'center'}]}>
-                        <Text>No Entries Found.</Text>
+                        <Text>{t("app.noEntriesFound")}</Text>
                     </View>
                 }
             </ScrollView>

@@ -5,10 +5,13 @@ import { useState } from "react";
 import ThemedView from "../components/ThemedView";
 import ThemedText from "../components/ThemedText";
 import { useUser } from "../hooks/useUser";
+import { useTranslation } from "react-i18next";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 const CompleteProfile = () => {
+    const { t } = useTranslation();
+
     const {user} = useUser();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -21,7 +24,7 @@ const CompleteProfile = () => {
     const submit = async () => {
         if (!firstName || !lastName) {
             setError(true);
-            setMessage('Full name required.');
+            setMessage(t("app.incompleteProfileMessage"));
             return;
         }
 

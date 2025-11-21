@@ -31,7 +31,7 @@ export default function Index () {
             //     router.push('/dashboard');
             // }
 
-            router.push('/dashboard/NewEntry');
+            router.replace('/dashboard/NewEntry');
         }
 
         if (authChecked && user) {
@@ -41,7 +41,7 @@ export default function Index () {
 
     if (!authChecked || loading || (authChecked && user)) {
         return (
-            <ThemedView safe='true' style={styles.fullScreenContainer}>
+            <ThemedView safe='true' style={styles.container}>
                 <ActivityIndicator size="large" />
             </ThemedView>
         )
@@ -49,15 +49,12 @@ export default function Index () {
 
     return (
         <ThemedView safe={true} style={styles.container}>
-        <Text style={styles.title}>Welcome to the App</Text>
-        <Spacer />
+            {/* Auth0 Login Button */}
+            <LoginButton />
 
-        {/* Auth0 Login Button */}
-        <LoginButton />
+            <Spacer />
 
-        <Spacer />
-
-        <TestBackendAPI/>
+            <TestBackendAPI/>
 
         </ThemedView>
     );
