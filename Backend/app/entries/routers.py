@@ -1,73 +1,98 @@
 # app/entries/router.py
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Request
 from sqlalchemy.orm import Session
 from typing import List
 
 from app.api.deps import get_db
 from app.entries.schemas import EntryCreate, EntryOut, EntryUpdate
-from app.entries import service  # ✅ Use your service layer now
+from app.entries import service
+
+# Security + Rate limiting
+from app.core.security import Limiter, UserClaims, get_remote_address, validate_token
 
 router = APIRouter(prefix="/entries", tags=["entries"])
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 # GET /entries
 @router.get("", response_model=List[EntryOut])
-def list_entries(db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def list_entries(
+    request: Request,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     """
     Retrieve all entries that are not deleted.
     Delegates logic to the service layer, which enforces filtering and ownership.
     """
     return service.list_entries(db)
 
+
 # POST /entries
 @router.post("", response_model=EntryOut, status_code=status.HTTP_201_CREATED)
-def create_entry(body: EntryCreate, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def create_entry(
+    request: Request,
+    body: EntryCreate,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     """
     Create a new entry.
-
     - Uses defaults for text/lang/captured_at if not provided.
-    - Service layer handles validation and data persistence.
+    - Service layer handles validation and persistence.
     """
     return service.create_entry(db, body)
 
 
 # GET /entries/{entry_id}
 @router.get("/{entry_id}", response_model=EntryOut)
-def get_entry(entry_id: str, db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def get_entry(
+    request: Request,
+    entry_id: str,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     """
-    Retrieve a single entry by its ID.
-
+    Retrieve a single entry.
     - Raises 404 if not found.
-    - Raises 410 if entry has been soft-deleted.
-    - Raises 403 if user does not own the entry.
+    - Raises 410 if deleted.
+    - Raises 403 if unauthorized.
     """
     return service.get_entry(db, entry_id)
 
 
 # PUT /entries/{entry_id}
 @router.put("/{entry_id}", response_model=EntryOut)
-def update_entry(entry_id: str, body: EntryUpdate, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def update_entry(
+    request: Request,
+    entry_id: str,
+    body: EntryUpdate,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     """
     Update an existing entry.
-
-    - Raises 400 if no fields are provided.
-    - Validates existence, deletion status, and ownership.
-    - Returns the updated record.
     """
     return service.update_entry(db, entry_id, body)
 
 
 # DELETE /entries/{entry_id}
 @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_entry(entry_id: str, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def delete_entry(
+    request: Request,
+    entry_id: str,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     """
     Soft delete an entry.
-
-    - Marks deleted_at timestamp instead of fully removing.
-    - Idempotent: deleting again does not raise an error.
-    - Returns HTTP 204 (no content).
     """
     service.delete_entry(db, entry_id)
     return
-
