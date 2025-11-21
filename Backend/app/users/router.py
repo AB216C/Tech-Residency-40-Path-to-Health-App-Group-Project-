@@ -2,12 +2,17 @@ from fastapi import APIRouter, Depends, status, Request
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.api.deps import get_db
+from app.api.deps import get_db, get_current_user  # importing auth dependency
 from app.users import service
 from app.users.schemas import UserCreate, UserOut, UserUpdate
 from app.core.security import Limiter, UserClaims, get_remote_address, validate_token
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(
+    prefix="/users",
+    tags=["users"],
+    dependencies=[Depends(get_current_user)],  # makes swagger show auth
+)
+
 
 limiter = Limiter(key_func=get_remote_address)
 
