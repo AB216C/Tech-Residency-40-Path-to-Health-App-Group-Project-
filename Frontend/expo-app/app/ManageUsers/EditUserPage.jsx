@@ -4,10 +4,12 @@ import axios from 'axios';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import Constants from 'expo-constants';
+import { useTranslation } from 'react-i18next';
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
 export default function EditUserPage() {
+  const {t} = useTranslation();
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '' });
@@ -19,7 +21,7 @@ export default function EditUserPage() {
         const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users/${id}`);
         setForm(res.data);
       } catch {
-        Alert.alert('Error', 'Failed to load user');
+        Alert.alert(t('app.error'), t('app.failedLoadUser'));
       } finally {
         setLoading(false);
       }
@@ -29,16 +31,16 @@ export default function EditUserPage() {
 
   const handleUpdate = async () => {
     if (!form.first_name || !form.last_name || !form.email) {
-      Alert.alert('All fields are required');
+      Alert.alert(t('app.fieldsRequired'));
       return;
     }
 
     try {
       await axios.put(`${EXPO_PUBLIC_API_URL}/users/${id}`, form);
-      Alert.alert('Success', 'User updated successfully');
+      Alert.alert(t('app.success'), t('app.successUserCreation'));
       router.back();
     } catch {
-      Alert.alert('Error', 'Failed to update user');
+      Alert.alert(t('app.error'), t('app.updateUserFail'));
     }
   };
 
@@ -46,28 +48,28 @@ export default function EditUserPage() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Edit User</Text>
+      <Text style={styles.title}>{t('app.editUser')}</Text>
       <TextInput
-        placeholder="First Name"
+        placeholder={t('app.firstName')}
         style={styles.input}
         value={form.first_name}
         onChangeText={(t) => setForm({ ...form, first_name: t })}
       />
       <TextInput
-        placeholder="Last Name"
+        placeholder={t('app.lastName')}
         style={styles.input}
         value={form.last_name}
         onChangeText={(t) => setForm({ ...form, last_name: t })}
       />
       <TextInput
-        placeholder="Email"
+        placeholder={t('app.email')}
         style={styles.input}
         keyboardType="email-address"
         value={form.email}
         onChangeText={(t) => setForm({ ...form, email: t })}
       />
       <TouchableOpacity style={styles.button} onPress={handleUpdate}>
-        <Text style={styles.buttonText}>Update</Text>
+        <Text style={styles.buttonText}>{t('app.update')}</Text>
       </TouchableOpacity>
     </View>
   );

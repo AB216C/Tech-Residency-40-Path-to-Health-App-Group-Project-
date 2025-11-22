@@ -23,11 +23,11 @@ export default function CreateUserPage() {
     setLoading(true);
     try {
       await axios.post(`${EXPO_PUBLIC_API_URL}/users`, form);
-      Alert.alert('Success', t('app.successUserCreation'));
+      Alert.alert(t('app.success'), t('app.successUserCreation'));
       router.back();
     } catch (error) {
       console.error(error.message);
-      Alert.alert('Error', t('app.createUserError'));
+      Alert.alert(t('app.error'), t('app.createUserError'));
     } finally {
       setLoading(false);
     }

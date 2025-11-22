@@ -46,6 +46,26 @@
     "enterEmail": "E-posta Girin",
     "magicLinkSentMessage": "Magic Link {{email}} adresine gönderildi.\n\nBu mobil cihazdaki tarayıcıyı kullanarak linki açın. Linke tıkladıktan sonra uygulamaya geri yönlendirileceksiniz.\n\nMagic link ile sorun yaşıyorsanız, buraya tıklayarak kullanıcı adı ve şifre ile giriş yapabilirsiniz.",
     "back": "Geri",
-    "sendMagicLink": "Magic Link Gönder"
+    "sendMagicLink": "Magic Link Gönder",
+    "successUserCreation": "Kullanıcı başarıyla oluşturuldu",
+    "createUser": "Kullanıcı Oluştur",
+    "lastName": "Soyadı",
+    "firstName": "Adı",
+    "create": "Oluştur",
+    "failedLoadUser": "Kullanıcı yüklenemedi",
+    "failedFetchUser": "Kullanıcılar alınamadı",
+    "updateUserFail": "Kullanıcı güncellenemedi",
+    "update": "Güncelle",
+    "confirmDelete": "Silme Onayı",
+    "confirmDeleteText": "Bu kullanıcıyı silmek istediğinizden emin misiniz?",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "failedDelete": "Kullanıcı silinemedi",
+    "searchUsers": "Kullanıcı ara...",
+    "success": "Başarılı",
+    "userDetails": "Kullanıcı Detayları",
+    "ID": "ID",
+    "dashboard": "Gösterge Paneli",
+    "editUser": "Kullanıcıyı Düzenle"
   }
 }

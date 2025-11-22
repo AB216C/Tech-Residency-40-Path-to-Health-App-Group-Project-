@@ -48,9 +48,11 @@ const toastConfig = {
 import "../i18n";
 import LanguageButton from "../components/LanguageButton";
 import { useSegments } from 'expo-router';
+import { useTranslation } from "react-i18next";
 
 
 export default function RootLayout() {
+  const {t} = useTranslation();
   const inset = useSafeAreaInsets();
   const segments = useSegments(); 
   const isManageUsers = segments[0] === "ManageUsers";
@@ -64,24 +66,24 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
 
           {/* Dashboard (tabs layout) */}
-          <Stack.Screen name="dashboard" options={{ headerShown: false }} />
+          <Stack.Screen name="dashboard" options={{title: t('app.dashboard'), headerShown: false }} />
 
           {/* Manage Users screens */}
           <Stack.Screen
             name="ManageUsers/index"
-            options={{ title: "Manage Users" }}
+            options={{ title: t('app.manageUsers') }}
           />
           <Stack.Screen
             name="ManageUsers/CreateUserPage"
-            options={{ title: "Create User" }}
+            options={{ title: t('app.createUser') }}
           />
           <Stack.Screen
             name="ManageUsers/EditUserPage"
-            options={{ title: "Edit User" }}
+            options={{ title: t('app.editUser') }}
           />
           <Stack.Screen
             name="ManageUsers/UserDetailsPage"
-            options={{ title: "User Details" }}
+            options={{ title: t('app.userDetails') }}
           />
 
           {/* Default landing (root) */}
