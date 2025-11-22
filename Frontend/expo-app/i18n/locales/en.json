@@ -66,6 +66,7 @@
     "userDetails": "User Details",
     "ID": "ID",
     "dashboard": "Dashboard",
-    "editUser": "Edit User"
+    "editUser": "Edit User",
+    "errorFetchingEntry": "Error fetching entries."
   }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, TouchableOpacity, Alert, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
@@ -18,6 +18,8 @@ import Toast from "react-native-toast-message";
 import Spacer from "../../../components/Spacer";
 import Constants from 'expo-constants';
 import { useTranslation } from "react-i18next";
+import * as SecureStore from 'expo-secure-store';
+import { useFocusEffect } from "@react-navigation/native";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
@@ -36,6 +38,12 @@ const VoiceInputModal = () => {
     const [error, setError] = useState("");
     const [text, setText] = useState("");
     const [transcribing, setTranscribing] = useState(false);
+
+    useFocusEffect(
+        useCallback(() => {
+            reset();
+        }, [])
+    );
 
     const startRecording = async () => {
         await audioRecorder.prepareToRecordAsync();
@@ -156,14 +164,19 @@ const VoiceInputModal = () => {
 
     const handleSubmit = async () => {
         try {
+            const token = await SecureStore.getItemAsync("accessToken");
+            
             const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
                 body: JSON.stringify({
                     text: text
                 })
             })
-
+            console.log(response)
             if (!response.ok) {
                 throw new Error("error");
             }
@@ -332,7 +345,7 @@ const VoiceInputModal = () => {
             borderRadius: 10,
             padding: 10,
             textAlignVertical: "top",
-            height: "30%",
+            height: "20%",
         },
         textButton: {
             marginTop: 10,

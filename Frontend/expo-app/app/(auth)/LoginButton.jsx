@@ -36,8 +36,6 @@ const LoginButton = () => {
         </ThemedText>
       </Pressable>
 
-      <Spacer height={5}/>
-
       {/* Magic Link Button */}
       <Pressable
         style={({ pressed }) => [
@@ -99,13 +97,15 @@ const styles = StyleSheet.create({
     buttonText: {
         fontWeight: 'bold',
         color: "white",
-        fontSize: 30
+        fontSize: 24,
+        textAlign: "center"
     },
     buttonMagicLinkText: {
         fontWeight: '600',
         color: "black",
-        fontSize: 20,
-        textDecorationLine: "underline"
+        fontSize: 16,
+        textDecorationLine: "underline",
+        textAlign: "center"
     },
     subtitle: {
         fontSize: 16,

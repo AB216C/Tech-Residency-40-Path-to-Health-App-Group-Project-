@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
@@ -6,6 +6,8 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Toast from "react-native-toast-message";
 import Constants from 'expo-constants';
 import { useTranslation } from "react-i18next";
+import * as SecureStore from 'expo-secure-store';
+import { useFocusEffect } from "@react-navigation/native";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 
@@ -16,11 +18,22 @@ const TextInputModal = () => {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
+  useFocusEffect(
+      useCallback(() => {
+          reset();
+      }, [])
+  );
+
   const handleSubmit = async () => {
+    setError('');
     try {
+      const token = await SecureStore.getItemAsync("accessToken");
       const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           text: text
         })
@@ -51,9 +64,14 @@ const TextInputModal = () => {
   };
 
   const closeModal = () => {
-    setText("");
+    reset();
     router.back();
   };
+
+  const reset = () => {
+    setText("");
+    setError('');
+  }
 
   const redirectToVoiceModal = async () => {
     setText("");
@@ -75,7 +93,11 @@ const TextInputModal = () => {
           placeholder={t('app.textPlaceholder')}
           multiline
           value={text}
-          onChangeText={setText}
+          onChangeText={(t) => {
+            setText(t),
+            setError('')
+          }
+          }
           scrollEnabled={true}
           textAlignVertical="top"
         />

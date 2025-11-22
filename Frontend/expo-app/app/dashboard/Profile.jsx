@@ -69,9 +69,6 @@ const Profile = () => {
         {user.email}
       </ThemedText>
 
-      <Spacer height={40} />
-      <Spacer height={40} />
-
       {/* Logout Button */}
       <Pressable
         style={({ pressed }) => [
@@ -111,93 +108,10 @@ const Profile = () => {
     </ThemedView>
   );
 };
-      {loading ? <ActivityIndicator size="large" /> : null}
-    </ThemedView>
-  );
-};
 
 export default Profile;
 
 const styles = StyleSheet.create({
-  fullScreenContainer: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    marginTop: 20,
-  },
-  settings: {
-    width: '100%',
-    paddingTop: 30,
-    paddingHorizontal: screenWidth * 0.1,
-    textAlign: 'left',
-  },
-  bold: {
-    fontWeight: 'bold',
-  },
-
-  // Logout button
-  logoutButton: {
-    width: screenWidth * 0.8,
-    alignItems: 'center',
-    paddingVertical: 15,
-    borderRadius: 10,
-    backgroundColor: '#d53c3cff',
-    marginTop: 30,
-  },
-  pressedButton: {
-    backgroundColor: '#8d2626ff',
-    transform: [{ scale: 0.97 }],
-  },
-  buttonText: {
-    fontWeight: 'bold',
-    color: 'white',
-  },
-
-  // Delete button
-  deleteButton: {
-    width: screenWidth * 0.8,
-    alignItems: 'center',
-    paddingVertical: 15,
-    borderRadius: 10,
-    backgroundColor: '#f3f4f6',
-    marginTop: 10,
-  },
-  pressedDelete: {
-    backgroundColor: '#e5e7eb',
-    transform: [{ scale: 0.97 }],
-  },
-  deleteAccountButton: {
-    color: 'red',
-    fontWeight: 'bold',
-  },
-
-  // Manage Users button (Admin only)
-  manageButton: {
-    width: screenWidth * 0.8,
-    alignItems: 'center',
-    paddingVertical: 15,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
-    marginTop: 15,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  pressedManage: {
-    backgroundColor: '#1e40af',
-    transform: [{ scale: 0.97 }],
-  },
-  manageText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
   fullScreenContainer: {
     flex: 1,
     alignItems: 'center',

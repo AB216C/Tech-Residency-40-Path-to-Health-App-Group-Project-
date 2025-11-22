@@ -2,11 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import ThemedText from "../../components/ThemedText";
 import ThemedView from "../../components/ThemedView";
 import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { StyleSheet, View, Text, ScrollView } from "react-native";
 import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
+import * as SecureStore from 'expo-secure-store';
 import { useTranslation } from "react-i18next";
 
 const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
@@ -14,17 +14,29 @@ const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 const Journal = () => {
     const { i18n, t } = useTranslation();
     const [entries, setEntries] = useState([]);
+    const [error, setError] = useState("");
 
     const fetchEntries = async () => {
-        const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { method: 'GET' })
-        const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { method: 'GET' })
+        try {
+            const token = await SecureStore.getItemAsync("accessToken");
+            const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { 
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            })
 
-        if (!response.ok) {
-            throw new Error("Error fetching entries");
+            if (!response.ok) {
+                throw new Error("Error fetching entries");
+            }
+
+            const entryList = await response.json();
+            setEntries(entryList);
+        } catch (error) {
+            console.log("Error fetching entry: ", error);
+            setError(t('app.errorFetchingEntry'));
         }
-
-        const entryList = await response.json();
-        setEntries(entryList);
+        
     }
 
     useEffect(() => {
@@ -34,6 +46,7 @@ const Journal = () => {
     useFocusEffect(
         useCallback(() => {
             fetchEntries();
+            setError('');
         }, [])
     );
 
@@ -85,6 +98,8 @@ const Journal = () => {
                         <Text>{t("app.noEntriesFound")}</Text>
                     </View>
                 }
+                
+                {error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
             </ScrollView>
         </ThemedView>
     )
@@ -97,11 +112,8 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         width: "100%"
-        alignItems: 'center',
-        width: "100%"
     },
     container: {
-        width: "100%"
         width: "100%"
     }
 })

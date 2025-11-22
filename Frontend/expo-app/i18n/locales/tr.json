@@ -66,6 +66,7 @@
     "userDetails": "Kullanıcı Detayları",
     "ID": "ID",
     "dashboard": "Gösterge Paneli",
-    "editUser": "Kullanıcıyı Düzenle"
+    "editUser": "Kullanıcıyı Düzenle",
+    "errorFetchingEntry": "Girdiler alınırken hata oluştu."
   }
 }
