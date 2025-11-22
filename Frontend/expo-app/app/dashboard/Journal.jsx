@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import ThemedText from "../../components/ThemedText";
 import ThemedView from "../../components/ThemedView";
 import { StyleSheet, View, Text, ScrollView } from "react-native";
+import { StyleSheet, View, Text, ScrollView } from "react-native";
 import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
@@ -15,6 +16,7 @@ const Journal = () => {
     const [entries, setEntries] = useState([]);
 
     const fetchEntries = async () => {
+        const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { method: 'GET' })
         const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { method: 'GET' })
 
         if (!response.ok) {
@@ -95,8 +97,11 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         width: "100%"
+        alignItems: 'center',
+        width: "100%"
     },
     container: {
+        width: "100%"
         width: "100%"
     }
 })

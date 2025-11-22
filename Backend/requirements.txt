@@ -8,3 +8,5 @@ ffmpeg-python
 python-jose[cryptography]
 python-multipart
 openai-whisper
+slowapi==0.1.8
+limits==3.7.0

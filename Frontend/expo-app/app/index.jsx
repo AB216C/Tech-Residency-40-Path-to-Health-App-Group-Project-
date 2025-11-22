@@ -7,9 +7,11 @@ import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
 import TestBackendAPI from './testBackendAPI.js';
+import TestBackendAPI from './testBackendAPI.js';
 
 WebBrowser.maybeCompleteAuthSession();
 
+export default function Index () {
 export default function Index () {
     const {user, authChecked, loading} = useUser();
     const router = useRouter();
