@@ -50,6 +50,7 @@ def find_public_key(kid):
             return key
     raise HTTPException(status_code=401, detail="Invalid token header")
 
+
 def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]):
     try:
         unverified_header = jws.get_unverified_header(credentials.credentials)
@@ -68,12 +69,22 @@ def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(
 # Routes
 # -----------------------------
 @router.get("/protected")
-def protected(user_claims: UserClaims = Depends(validate_token)):
+@limiter.limit("20/minute")
+def protected(
+    request: Request,
+    user_claims: UserClaims = Depends(validate_token),
+):
     return user_claims
+
 
 @router.post("/register")
 @limiter.limit("5/minute")
-def register_user(request: Request, user: UserCreate, db: Session = Depends(get_db)):
+def register_user(
+    request: Request,
+    user: UserCreate,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),  # ✅ now protected
+):
     """
     Send Auth0 magic link for passwordless login.
     """
@@ -101,6 +112,7 @@ def register_user(request: Request, user: UserCreate, db: Session = Depends(get_
 
     return {"message": f"Magic link sent to {user.email}"}
 
+
 @router.get("/login")
 @limiter.limit("10/minute")
 def login(request: Request):
@@ -112,6 +124,7 @@ def login(request: Request):
         f"&scope=openid profile email"
         f"&audience={AUDIENCE}"
     )
+
 
 @router.get("/token")
 @limiter.limit("20/minute")
@@ -135,10 +148,16 @@ def get_access_token(request: Request, code: str):
 
     return response.json()
 
+
 @router.get("/logout")
+@limiter.limit("10/minute")
 def logout(request: Request):
+    """
+    Public logout endpoint (no auth required).
+    """
     return RedirectResponse(
         f"https://{AUTH0_DOMAIN}/v2/logout"
         f"?returnTo={REDIRECT_URI}"
         f"&client_id={CLIENT_ID}"
     )
+

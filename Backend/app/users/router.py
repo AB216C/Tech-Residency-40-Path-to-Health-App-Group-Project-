@@ -1,20 +1,34 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Request
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.api.deps import get_db
+from app.api.deps import get_db, get_current_user
 from app.users import service
 from app.users.schemas import UserCreate, UserOut, UserUpdate
+from app.core.security import Limiter, UserClaims, get_remote_address, validate_token
 
 import logging
 logger = logging.getLogger("app.users")
 
-router = APIRouter(prefix="/users", tags=["users"])
+# KEEP THIS ROUTER — includes auth dependencies
+router = APIRouter(
+    prefix="/users",
+    tags=["users"],
+    dependencies=[Depends(get_current_user)],
+)
+
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
 
 
 @router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def create_user(body: UserCreate, db: Session = Depends(get_db)):
-    """Create a new user."""
+@limiter.limit("5/minute")
+def create_user(
+    request: Request,
+    body: UserCreate,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     logger.info(f"[CREATE USER] email={body.email}")
     user = service.create_user(db, body)
     logger.info(f"[CREATE USER] success id={user.id}")
@@ -22,8 +36,12 @@ def create_user(body: UserCreate, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=List[UserOut])
-def list_users(db: Session = Depends(get_db)):
-    """List users (paged)."""
+@limiter.limit("5/minute")
+def list_users(
+    request: Request,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     logger.info("[LIST USERS] Request to list all users")
     users = service.list_users(db)
     logger.info(f"[LIST USERS] returned {len(users)} users")
@@ -31,8 +49,13 @@ def list_users(db: Session = Depends(get_db)):
 
 
 @router.get("/{user_id}", response_model=UserOut)
-def get_user(user_id: int, db: Session = Depends(get_db)):
-    """Retrieve a single user by id."""
+@limiter.limit("5/minute")
+def get_user(
+    request: Request,
+    user_id: int,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     logger.info(f"[GET USER] id={user_id}")
     user = service.get_user(db, user_id)
     logger.info(f"[GET USER] success id={user_id}")
@@ -40,10 +63,14 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{user_id}", response_model=UserOut)
-def update_user(user_id: int, body: UserUpdate, db: Session = Depends(get_db)):
-    """Update existing user fields (partial allowed)."""
-
-    # Pydantic v1 & v2 safe way to get only provided fields
+@limiter.limit("5/minute")
+def update_user(
+    request: Request,
+    user_id: int,
+    body: UserUpdate,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     if hasattr(body, "model_dump"):
         fields = body.model_dump(exclude_unset=True)
     else:
@@ -56,8 +83,13 @@ def update_user(user_id: int, body: UserUpdate, db: Session = Depends(get_db)):
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: int, db: Session = Depends(get_db)):
-    """Soft-delete a user"""
+@limiter.limit("5/minute")
+def delete_user(
+    request: Request,
+    user_id: int,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
     logger.info(f"[DELETE USER] id={user_id}")
     service.delete_user(db, user_id)
     logger.info(f"[DELETE USER] success id={user_id}")
