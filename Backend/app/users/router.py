@@ -78,3 +78,33 @@ def delete_user(
     """Soft-delete a user"""
     service.delete_user(db, user_id)
     return
+
+@router.get("/auth/{auth_id}", response_model=UserOut)
+@limiter.limit("5/minute")
+def get_user_by_auth_id(
+    request: Request,
+    auth_id: str,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
+    """Retrieve a single user by Auth0 ID."""
+    user = service.get_by_auth_id(db, auth_id)
+    if not user:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+@router.delete("/auth/{auth_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("5/minute")
+def delete_user_by_auth_id(
+    request: Request,
+    auth_id: str,
+    db: Session = Depends(get_db),
+    user_claims: UserClaims = Depends(validate_token),
+):
+    """Soft-delete a user by Auth0 ID."""
+    success = service.soft_delete_by_auth_id(db, auth_id)
+    if not success:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="User not found")
+    return

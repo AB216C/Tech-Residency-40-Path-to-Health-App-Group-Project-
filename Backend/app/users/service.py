@@ -124,3 +124,8 @@ def delete_user(db: Session, user_id: int) -> None:
     db.refresh(user)
     return
 
+def get_by_auth_id(db: Session, auth_id: str):
+    return repository.get_by_auth_id(db, auth_id)
+
+def soft_delete_by_auth_id(db: Session, auth_id: str):
+    return repository.soft_delete_by_auth_id(db, auth_id)

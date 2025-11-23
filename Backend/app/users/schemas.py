@@ -8,7 +8,9 @@ class UserBase(BaseModel):
     last_name: Optional[str] = None
 
 class UserCreate(UserBase):
-    pass
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    auth0_id: str # Added field for Auth0 user ID
 
 class User(UserBase):
     id: int

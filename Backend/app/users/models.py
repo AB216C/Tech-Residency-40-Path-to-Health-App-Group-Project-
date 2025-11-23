@@ -8,10 +8,13 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
+    
+    # Auth0 user ID (required to link DB <-> Auth0)
+    auth0_id = Column(String(255), unique=True, index=True, nullable=False)
 
     # Required fields (DB enforces NOT NULL)
-    first_name = Column(String(50), nullable=False)
-    last_name = Column(String(50), nullable=False)
+    first_name = Column(String(50), nullable=False, default="")
+    last_name = Column(String(50), nullable=False, default="")
 
     email = Column(String(255), unique=True, index=True, nullable=False)
 
