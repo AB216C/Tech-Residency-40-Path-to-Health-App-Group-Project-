@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, TouchableOpacity, Alert, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
@@ -13,15 +13,15 @@ import {
     useAudioPlayer,
     useAudioPlayerStatus
 } from 'expo-audio';
-import * as FileSystem from 'expo-file-system';
 import Toast from "react-native-toast-message";
 import Spacer from "../../../components/Spacer";
-import Constants from 'expo-constants';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import { useTranslation } from "react-i18next";
+import { useFocusEffect } from "@react-navigation/native";
+import api from "../../../utils/api";
 
 const VoiceInputModal = () => {
     const router = useRouter();
+    const { t } = useTranslation();
 
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
     const recorderState = useAudioRecorderState(audioRecorder);
@@ -34,6 +34,12 @@ const VoiceInputModal = () => {
     const [error, setError] = useState("");
     const [text, setText] = useState("");
     const [transcribing, setTranscribing] = useState(false);
+
+    useFocusEffect(
+        useCallback(() => {
+            reset();
+        }, [])
+    );
 
     const startRecording = async () => {
         await audioRecorder.prepareToRecordAsync();
@@ -59,23 +65,20 @@ const VoiceInputModal = () => {
                 name: 'recording.m4a',
                 type: 'audio/m4a',
             })
+            
+            const transcribed = await api.post(`/whisper/transcribe`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
 
-            const transcribed = await fetch(`${EXPO_PUBLIC_API_URL}/whisper/transcribe`, {
-                method: 'POST',
-                body: formData
-            })
-
-            if (!transcribed.ok) {
-                setTranscribing(false);
-                throw new Error(`Upload failed with status ${transcribed.status}`);
-            }
-
-            const data = await transcribed.json();
+            const data = transcribed.data;
             setText(data.transcription);
             setTranscribing(false);
             
         } catch (error) {
-            setError("Error uploading audio.");
+            setTranscribing(false);
+            setError(t("app.audioUploadError"));
             console.error('Error uploading audio:', error);
         }
     };
@@ -84,7 +87,7 @@ const VoiceInputModal = () => {
         (async () => {
             const status = await AudioModule.requestRecordingPermissionsAsync();
             if (!status.granted) {
-                Alert.alert('Permission to access microphone was denied');
+                Alert.alert(t('app.microphoneDenied'));
             }
 
             setAudioModeAsync({
@@ -154,24 +157,16 @@ const VoiceInputModal = () => {
 
     const handleSubmit = async () => {
         try {
-            const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    text: text
-                })
+            await api.post(`/entries`, {
+                text: text
             })
-
-            if (!response.ok) {
-                throw new Error("error");
-            }
 
             closeModal();
 
             Toast.show({
                 type: 'success',
-                text1: 'Entry saved!',
-                text2: 'Click here to view your Journal',
+                text1: t('app.toastText1'),
+                text2: t('app.toastText2'),
                 visibilityTime: 5000,
                 position: 'top',
                 onPress: () => {
@@ -182,7 +177,7 @@ const VoiceInputModal = () => {
 
         } catch (error) {
             console.log("Error creating entry: ", error);
-            setError("Error creating entry. Please try again.")
+            setError(t("app.errorCreatingEntry"))
         }
     };
 
@@ -193,9 +188,9 @@ const VoiceInputModal = () => {
                 <Text style={styles.closeText}>×</Text>
             </Pressable>
 
-            <ThemedText style={styles.title}>How are you doing today?</ThemedText>
-            <ThemedText style={styles.subtext}>Record how your are feeling (e.g. symptoms, diet, activities, timestamps, etc.) </ThemedText>
-            <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>Medical terms not required. Your recording will be transcribed to text. You may make any edits to the entry before submission. Entry will then be translated into medical terms for analysis and saved in your Journal.</ThemedText>
+            <ThemedText style={styles.title}>{t('app.newEntryTitle')}</ThemedText>
+            <ThemedText style={styles.subtext}>{t('app.newEntrySubtext')}</ThemedText>
+            <ThemedText style={[styles.subtext, {color: "#626262ff", fontSize: 12}]}>{t('app.newEntrySubText2Voice')}</ThemedText>
 
             {!playback && 
                 <>
@@ -205,7 +200,7 @@ const VoiceInputModal = () => {
                         onPress={recorderState.isRecording ? stopRecording : startRecording}
                     >
                         <Text style={styles.buttonText}>
-                        {recorderState.isRecording ? <><FontAwesome name="microphone" size={60} color="black" />{'\n'}<Text style={{fontSize: 20}}>Recording...</Text></> : <><FontAwesome name="microphone" size={60} color="black" />{'\n'}<Text style={{fontSize: 20}}>Record</Text></>}
+                        {recorderState.isRecording ? <><FontAwesome name="microphone" size={60} color="black" />{'\n'}<Text style={{fontSize: 20}}>{t('app.recording')}</Text></> : <><FontAwesome name="microphone" size={60} color="black" />{'\n'}<Text style={{fontSize: 20}}>{t('app.record')}</Text></>}
                         </Text>
                     </TouchableOpacity>
                     <Spacer />
@@ -215,7 +210,7 @@ const VoiceInputModal = () => {
             {playback && 
             <>
                 <View style={styles.playbackContainer}>
-                    <Text style={{alignSelf: "center", fontSize: 20, fontWeight: 700, textDecorationLine: "underline"}}>Playback recording:</Text>
+                    <Text style={{alignSelf: "center", fontSize: 20, fontWeight: 700, textDecorationLine: "underline"}}>{t('app.playbackRecording')}</Text>
                     <Spacer />
                     <View style={styles.playbackContainerControls}>
                         <TouchableOpacity onPress={replay}>
@@ -235,7 +230,7 @@ const VoiceInputModal = () => {
             </>
             }
 
-            {transcribing && playback && <Text style={{fontWeight: 700, alignSelf: 'center', color: '#3db732ff', fontSize: 20}}>Transcribing to text...</Text>}
+            {transcribing && playback && <Text style={{fontWeight: 700, alignSelf: 'center', color: '#3db732ff', fontSize: 20}}>{t('app.loadingTranscription')}</Text>}
 
             {!transcribing && playback &&
                 <TextInput
@@ -245,19 +240,19 @@ const VoiceInputModal = () => {
                     onChangeText={setText}
                     scrollEnabled={true}
                     textAlignVertical="top"
-                    placeholder='No transcription'
+                    placeholder={t('app.noTranscription')}
                 />
             }
             {!transcribing && playback &&
                 <Pressable style={({pressed}) => [styles.submitButton, pressed && styles.buttonPressed, !text && { opacity: 0.4 }]} onPress={handleSubmit} disabled={!text}>
-                    <ThemedText style={styles.submitText}>Submit</ThemedText>
+                    <ThemedText style={styles.submitText}>{t('app.submit')}</ThemedText>
                 </Pressable>
             }
 
             {playback && error && <Text style={{color: "red", alignSelf: "center"}}>{error}</Text>}
             
             <Pressable style={styles.textButton} onPress={redirectToTypingModal}>
-                <ThemedText style={styles.textButtonText}><FontAwesome6 name="keyboard" size={20} color="black" /> Use text instead</ThemedText>
+                <ThemedText style={styles.textButtonText}><FontAwesome6 name="keyboard" size={20} color="black" />{t('app.useTextInstead')}</ThemedText>
             </Pressable>
         </Pressable>
         </Pressable>
@@ -330,7 +325,7 @@ const VoiceInputModal = () => {
             borderRadius: 10,
             padding: 10,
             textAlignVertical: "top",
-            height: "30%",
+            height: "20%",
         },
         textButton: {
             marginTop: 10,

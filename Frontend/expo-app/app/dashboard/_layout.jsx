@@ -1,8 +1,11 @@
 import { Tabs } from "expo-router";
 import UserOnly from "../../components/auth/UserOnly";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 const DashboardLayout = () => {
+    const {t} = useTranslation();
+
     return (
         <UserOnly>            
             <Tabs screenOptions={{
@@ -13,7 +16,7 @@ const DashboardLayout = () => {
             }}>
                 <Tabs.Screen 
                     name='NewEntry'
-                    options={{ title: "New Entry", headerShown: false, tabBarIcon: ({ focused }) => (
+                    options={{ title: t('app.newEntry'), headerShown: false, tabBarIcon: ({ focused }) => (
                     <Ionicons 
                         size={30} 
                         name={focused ? 'create': 'create-outline'} 
@@ -23,7 +26,7 @@ const DashboardLayout = () => {
                 />
                 <Tabs.Screen 
                     name='Insights'
-                    options={{ headerShown: false, tabBarIcon: ({ focused }) => (
+                    options={{ title: t('app.insights'), headerShown: false, tabBarIcon: ({ focused }) => (
                     <Ionicons 
                         size={24} 
                         name={focused ? 'bulb': 'bulb-outline'} 
@@ -33,7 +36,7 @@ const DashboardLayout = () => {
                 />
                 <Tabs.Screen 
                     name='Journal'
-                    options={{ headerShown: false, tabBarIcon: ({ focused }) => (
+                    options={{ title: t('app.journal'), headerShown: false, tabBarIcon: ({ focused }) => (
                     <Ionicons 
                         size={24} 
                         name={focused ? 'book': 'book-outline'} 
@@ -43,7 +46,7 @@ const DashboardLayout = () => {
                 />
                 <Tabs.Screen 
                     name='Profile'
-                    options={{ title: "Account", headerShown: false, tabBarIcon: ({ focused }) => (
+                    options={{ title: t('app.account'), headerShown: false, tabBarIcon: ({ focused }) => (
                     <Ionicons 
                         size={24} 
                         name={focused ? 'person': 'person-outline'} 

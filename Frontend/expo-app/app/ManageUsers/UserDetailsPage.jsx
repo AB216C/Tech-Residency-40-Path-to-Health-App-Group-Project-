@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
-import axios from 'axios';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import Constants from 'expo-constants';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import { useTranslation } from 'react-i18next';
+import api from '../../utils/api';
 
 export default function UserDetailsPage() {
+  const {t} = useTranslation();
   const { id } = useLocalSearchParams();
   const [user, setUser] = useState(null);
   const router = useRouter();
@@ -15,10 +14,10 @@ export default function UserDetailsPage() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users/${id}`);
+        const res = await api.get(`/users/${id}`);
         setUser(res.data);
       } catch {
-        Alert.alert('Error', 'Failed to load user details');
+        Alert.alert(t('app.error'), t('app.failedLoadUser'));
       }
     };
     fetchUser();
@@ -28,13 +27,13 @@ export default function UserDetailsPage() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>User Details</Text>
-      <Text style={styles.detail}>ID: {user.id}</Text> 
-      <Text style={styles.detail}>Name: {user.first_name} {user.last_name}</Text>
-      <Text style={styles.detail}>Email: {user.email}</Text>
+      <Text style={styles.title}>{t('app.userDetails')}</Text>
+      <Text style={styles.detail}>{t('app.ID')}: {user.id}</Text> 
+      <Text style={styles.detail}>{t('app.name')}: {user.first_name} {user.last_name}</Text>
+      <Text style={styles.detail}>{t('app.email')}: {user.email}</Text>
 
       <TouchableOpacity style={styles.button} onPress={() => router.back()}>
-        <Text style={styles.buttonText}>Back</Text>
+        <Text style={styles.buttonText}>{t('app.back')}</Text>
       </TouchableOpacity>
     </View>
   );

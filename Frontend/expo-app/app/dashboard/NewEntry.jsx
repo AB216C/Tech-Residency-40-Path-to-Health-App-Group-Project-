@@ -7,8 +7,10 @@ import Spacer from '../../components/Spacer';
 import ThemedView from '../../components/ThemedView';
 import ThemedText from '../../components/ThemedText';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 const NewEntry = () => {
+    const { t } = useTranslation();
     const {user} = useUser();
     const router = useRouter();
 
@@ -22,7 +24,7 @@ const NewEntry = () => {
 
     return (
         <ThemedView style={styles.buttonContainer} safe="true">
-            <ThemedText title='true' style={{textAlign: 'center'}}>Welcome {user.nickname}!</ThemedText>
+            <ThemedText title='true' style={{textAlign: 'center'}}>{t("app.welcomeName")} {user.nickname}!</ThemedText>
             <Spacer height={40}/>
             
             <Pressable 
@@ -32,7 +34,7 @@ const NewEntry = () => {
                     pressed && styles.buttonPressed,
                 ]}
             >
-                <Text style={styles.buttonText}><FontAwesome name="microphone" size={50} color="black" />{"\n"}Speak</Text>
+                <Text style={styles.buttonText}><FontAwesome name="microphone" size={50} color="black" />{"\n"}{t('app.speak')}</Text>
             </Pressable>
 
             <Spacer height={15}/>
@@ -44,7 +46,7 @@ const NewEntry = () => {
                     pressed && styles.buttonPressed,
                 ]}
             >
-                <Text style={styles.buttonText}><FontAwesome6 name="keyboard" size={50} color="black" />{"\n"}Type</Text>
+                <Text style={styles.buttonText}><FontAwesome6 name="keyboard" size={50} color="black" />{"\n"}{t('app.type')}</Text>
             </Pressable>
         </ThemedView>
     );

@@ -1,14 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View,Text,StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert,TextInput} from 'react-native';
-import axios from 'axios';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-
-import Constants from 'expo-constants';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import { useTranslation } from 'react-i18next';
+import api from '../../utils/api';
 
 export default function ManageUsers() {
+  const {t} = useTranslation();
   const [users, setUsers] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,12 +17,12 @@ export default function ManageUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users`);
+      const res = await api.get(`/users`);
       setUsers(res.data);
       setFiltered(res.data);
     } catch (error) {
       console.error('Error fetching users:', error.message);
-      Alert.alert('Error', 'Failed to fetch users');
+      Alert.alert(t('app.error'), t('app.failedFetchUser'));
     } finally {
       setLoading(false);
     }
@@ -72,20 +70,20 @@ export default function ManageUsers() {
 
   const deleteUser = async (id) => {
     Alert.alert(
-      'Confirm Delete',
-      'Are you sure you want to delete this user?',
+      t('app.confirmDelete'),
+      t('app.confirmDeleteText'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('app.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('app.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
-              await axios.delete(`${EXPO_PUBLIC_API_URL}/users/${id}`);
+              await api.delete(`/users/${id}`);
               setUsers((prev) => prev.filter((u) => u.id !== id)); // instantly remove deleted user
             } catch (error) {
               console.error('Delete error:', error.message);
-              Alert.alert('Error', 'Could not delete user');
+              Alert.alert(t('app.error'), t('app.failedDelete'));
             }
           },
         },
@@ -129,13 +127,13 @@ export default function ManageUsers() {
     <View style={styles.container}>
       {/* Top Bar */}
       <View style={styles.topBar}>
-        <Text style={styles.title}>Manage Users</Text>
+        <Text style={styles.title}>{t('app.manageUsers')}</Text>
         <TouchableOpacity
           style={styles.createButton}
           onPress={() => router.push('/ManageUsers/CreateUserPage')}
         >
           <Ionicons name="add-circle-outline" size={22} color="#fff" />
-          <Text style={styles.createText}>Create</Text>
+          <Text style={styles.createText}>{t('app.create')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -144,7 +142,7 @@ export default function ManageUsers() {
         <View style={styles.searchBox}>
           <Ionicons name="search" size={18} color="#666" style={{ marginRight: 6 }} />
           <TextInput
-            placeholder="Search users..."
+            placeholder={t('app.searchUsers')}
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
@@ -168,12 +166,12 @@ export default function ManageUsers() {
           <Ionicons name="swap-vertical" size={18} color="#fff" />
           <Text style={styles.sortText}>
             {sortBy === 'name-asc'
-              ? 'Name ↑'
+              ? t('app.name') + ' ↑'
               : sortBy === 'name-desc'
-              ? 'Name ↓'
+              ? t('app.name') + ' ↓'
               : sortBy === 'email-asc'
-              ? 'Email ↑'
-              : 'Email ↓'}
+              ? t('app.email') + ' ↑'
+              : t('app.email') + ' ↓'}
           </Text>
         </TouchableOpacity>
       </View>

@@ -7,6 +7,7 @@ import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
 import TestBackendAPI from './testBackendAPI.js';
+import api from '../utils/api.js';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -15,47 +16,63 @@ export default function Index () {
     const router = useRouter();
 
     useEffect (() => {
+        const getUser = async () => {
+            // const res = await api.get(`/users/${user.sub}`);
+            // console.log(res)
+            // if (res.status === 422) {
+            //     router.push({
+            //         pathname: "/CompleteProfile",
+            //         params: {
+            //             sub: user.sub,
+            //             email: user.email,
+            //             name: user.name ?? "",
+            //         },
+            //     });
+            // } else {
+            //     router.push('/dashboard');
+            // }
+
+            router.replace('/dashboard/NewEntry');
+        }
+
         if (authChecked && user) {
-            router.replace('/dashboard');
+            getUser();
         }
     }, [authChecked, user]);
 
     if (!authChecked || loading || (authChecked && user)) {
         return (
-            <ThemedView safe='true' style={styles.fullScreenContainer}>
+            <ThemedView safe='true' style={styles.container}>
                 <ActivityIndicator size="large" />
             </ThemedView>
         )
     }
 
-  return (
-    <ThemedView safe={true} style={styles.container}>
-      <Text style={styles.title}>Welcome to the App</Text>
-      <Spacer />
+    return (
+        <ThemedView safe={true} style={styles.container}>
+            {/* Auth0 Login Button */}
+            <LoginButton />
 
-      {/* Auth0 Login Button */}
-      <LoginButton />
+            <Spacer />
 
-      <Spacer />
+            <TestBackendAPI/>
 
-      <TestBackendAPI/>
-
-    </ThemedView>
-  );
+        </ThemedView>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#ffffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 30,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#1e293b',
-    marginBottom: 20,
-  }
+    container: {
+        flex: 1,
+        backgroundColor: '#ffffffff',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 30,
+    },
+    title: {
+        fontSize: 26,
+        fontWeight: '700',
+        color: '#1e293b',
+        marginBottom: 20,
+    }
 });
