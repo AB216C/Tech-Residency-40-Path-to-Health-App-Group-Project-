@@ -5,7 +5,10 @@ import Toast from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { View, Text, TouchableOpacity } from "react-native";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { useNavigationState } from '@react-navigation/native';
+import "../i18n";
+import LanguageButton from "../components/LanguageButton";
+import { useSegments } from 'expo-router';
+import { useTranslation } from "react-i18next";
 
 const toastConfig = {
   success: ({ text1, text2, onPress }) => (
@@ -45,17 +48,18 @@ const toastConfig = {
     </TouchableOpacity>
   ),
 };
-import "../i18n";
-import LanguageButton from "../components/LanguageButton";
-import { useSegments } from 'expo-router';
-import { useTranslation } from "react-i18next";
-
 
 export default function RootLayout() {
   const {t} = useTranslation();
   const inset = useSafeAreaInsets();
   const segments = useSegments(); 
+
   const isManageUsers = segments[0] === "ManageUsers";
+  const isDashboard = segments[0] === "dashboard";
+  let languageButtonStyle = {top: inset.top + 16, right: 20};
+
+  if (isManageUsers) languageButtonStyle = {bottom: inset.bottom + 16, right: 20};
+  if (isDashboard) languageButtonStyle = {bottom: inset.bottom + 80, right: 20};
 
   return (
     <>
@@ -95,7 +99,7 @@ export default function RootLayout() {
           topOffset={inset.top * 1.1}
         />
       </UserProvider>
-      <LanguageButton style={isManageUsers ? { bottom: inset.bottom + 16, right: 20 } : { bottom: inset.bottom + 80, right: 20 }}  />
+      <LanguageButton style={languageButtonStyle}  />
     </>
   );
 }

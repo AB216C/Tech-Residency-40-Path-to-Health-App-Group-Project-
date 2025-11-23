@@ -4,12 +4,9 @@ import { useRouter } from "expo-router";
 import ThemedText from "../../../components/ThemedText";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Toast from "react-native-toast-message";
-import Constants from 'expo-constants';
 import { useTranslation } from "react-i18next";
-import * as SecureStore from 'expo-secure-store';
 import { useFocusEffect } from "@react-navigation/native";
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from "../../../utils/api";
 
 const TextInputModal = () => {
   const {t} = useTranslation();
@@ -27,21 +24,9 @@ const TextInputModal = () => {
   const handleSubmit = async () => {
     setError('');
     try {
-      const token = await SecureStore.getItemAsync("accessToken");
-      const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          text: text
-        })
+      await api.post(`/entries`, {
+        text: text
       })
-
-      if (!response.ok) {
-        throw new Error("error creating entry");
-      }
 
       closeModal();
 

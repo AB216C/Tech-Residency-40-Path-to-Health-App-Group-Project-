@@ -1,13 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View,Text,StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert,TextInput} from 'react-native';
-import axios from 'axios';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-
-import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from '../../utils/api';
 
 export default function ManageUsers() {
   const {t} = useTranslation();
@@ -21,7 +17,7 @@ export default function ManageUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users`);
+      const res = await api.get(`/users`);
       setUsers(res.data);
       setFiltered(res.data);
     } catch (error) {
@@ -83,7 +79,7 @@ export default function ManageUsers() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await axios.delete(`${EXPO_PUBLIC_API_URL}/users/${id}`);
+              await api.delete(`/users/${id}`);
               setUsers((prev) => prev.filter((u) => u.id !== id)); // instantly remove deleted user
             } catch (error) {
               console.error('Delete error:', error.message);

@@ -7,6 +7,7 @@ import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
 import TestBackendAPI from './testBackendAPI.js';
+import api from '../utils/api.js';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -16,7 +17,7 @@ export default function Index () {
 
     useEffect (() => {
         const getUser = async () => {
-            // const res = await fetch(`${EXPO_PUBLIC_API_URL}/v1/users/${user.sub}`);
+            // const res = await api.get(`/users/${user.sub}`);
             // console.log(res)
             // if (res.status === 422) {
             //     router.push({

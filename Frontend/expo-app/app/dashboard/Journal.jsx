@@ -5,11 +5,8 @@ import { StyleSheet, View, Text, ScrollView } from "react-native";
 import JournalEntries from "../../components/JournalEntries";
 import Spacer from "../../components/Spacer";
 import { useFocusEffect } from '@react-navigation/native';
-import Constants from 'expo-constants';
-import * as SecureStore from 'expo-secure-store';
 import { useTranslation } from "react-i18next";
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from '../../utils/api'; 
 
 const Journal = () => {
     const { i18n, t } = useTranslation();
@@ -18,19 +15,8 @@ const Journal = () => {
 
     const fetchEntries = async () => {
         try {
-            const token = await SecureStore.getItemAsync("accessToken");
-            const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, { 
-                method: 'GET',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            })
-
-            if (!response.ok) {
-                throw new Error("Error fetching entries");
-            }
-
-            const entryList = await response.json();
+            const response = await api.get(`/entries`);
+            const entryList = await response.data;
             setEntries(entryList);
         } catch (error) {
             console.log("Error fetching entry: ", error);

@@ -1,12 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
-import axios from 'axios';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-
-import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from '../../utils/api';
 
 export default function EditUserPage() {
   const {t} = useTranslation();
@@ -18,7 +14,7 @@ export default function EditUserPage() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const res = await axios.get(`${EXPO_PUBLIC_API_URL}/users/${id}`);
+        const res = await api.get(`/users/${id}`);
         setForm(res.data);
       } catch {
         Alert.alert(t('app.error'), t('app.failedLoadUser'));
@@ -36,7 +32,7 @@ export default function EditUserPage() {
     }
 
     try {
-      await axios.put(`${EXPO_PUBLIC_API_URL}/users/${id}`, form);
+      await api.put(`/users/${id}`, form);
       Alert.alert(t('app.success'), t('app.successUserCreation'));
       router.back();
     } catch {

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 
-import Constants from 'expo-constants';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from '../utils/api';
 
 export default function TestBackendAPI() {
   const [status, setStatus] = useState('');
@@ -14,9 +12,8 @@ export default function TestBackendAPI() {
     setStatus('');
 
     try {
-      const res = await fetch(`${EXPO_PUBLIC_API_URL}/healthz`);
-      if (!res.ok) throw new Error('Server returned error');
-      const data = await res.json();
+      const res = await api.get(`/healthz`);
+      const data = await res.data;
       setStatus(data.status === 'ok' ? 'ok' : 'error');
     } catch (error) {
       console.error('Error fetching API health:', error);

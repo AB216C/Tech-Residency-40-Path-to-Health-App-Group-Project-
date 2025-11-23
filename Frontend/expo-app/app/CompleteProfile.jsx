@@ -1,13 +1,11 @@
 import { useRouter } from "expo-router";
 import { TouchableOpacity, TextInput, View, StyleSheet, Text, ActivityIndicator } from "react-native";
-import Constants from 'expo-constants';
 import { useState } from "react";
 import ThemedView from "../components/ThemedView";
 import ThemedText from "../components/ThemedText";
 import { useUser } from "../hooks/useUser";
 import { useTranslation } from "react-i18next";
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from "../utils/api";
 
 const CompleteProfile = () => {
     const { t } = useTranslation();
@@ -32,15 +30,11 @@ const CompleteProfile = () => {
         setError(false);
         setMessage("");
 
-        const res = await fetch(`${EXPO_PUBLIC_API_URL}/v1/users`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
+        const res = await api.post(`/users`, {
                 // external_user_id: user.sub,
                 first_name: firstName,
                 last_name: lastName,
                 email: user.email
-            }),
         });
 
         if (!res.ok) {

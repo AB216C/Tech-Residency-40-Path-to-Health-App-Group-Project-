@@ -13,15 +13,11 @@ import {
     useAudioPlayer,
     useAudioPlayerStatus
 } from 'expo-audio';
-import * as FileSystem from 'expo-file-system';
 import Toast from "react-native-toast-message";
 import Spacer from "../../../components/Spacer";
-import Constants from 'expo-constants';
 import { useTranslation } from "react-i18next";
-import * as SecureStore from 'expo-secure-store';
 import { useFocusEffect } from "@react-navigation/native";
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from "../../../utils/api";
 
 const VoiceInputModal = () => {
     const router = useRouter();
@@ -69,22 +65,19 @@ const VoiceInputModal = () => {
                 name: 'recording.m4a',
                 type: 'audio/m4a',
             })
+            
+            const transcribed = await api.post(`/whisper/transcribe`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
 
-            const transcribed = await fetch(`${EXPO_PUBLIC_API_URL}/whisper/transcribe`, {
-                method: 'POST',
-                body: formData
-            })
-
-            if (!transcribed.ok) {
-                setTranscribing(false);
-                throw new Error(`Upload failed with status ${transcribed.status}`);
-            }
-
-            const data = await transcribed.json();
+            const data = transcribed.data;
             setText(data.transcription);
             setTranscribing(false);
             
         } catch (error) {
+            setTranscribing(false);
             setError(t("app.audioUploadError"));
             console.error('Error uploading audio:', error);
         }
@@ -164,22 +157,9 @@ const VoiceInputModal = () => {
 
     const handleSubmit = async () => {
         try {
-            const token = await SecureStore.getItemAsync("accessToken");
-            
-            const response = await fetch(`${EXPO_PUBLIC_API_URL}/entries`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    text: text
-                })
+            await api.post(`/entries`, {
+                text: text
             })
-            console.log(response)
-            if (!response.ok) {
-                throw new Error("error");
-            }
 
             closeModal();
 

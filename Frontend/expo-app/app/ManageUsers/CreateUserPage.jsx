@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
-import axios from 'axios';
 import { useRouter } from 'expo-router';
-import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
-
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
+import api from '../../utils/api';
 
 export default function CreateUserPage() {
   const {t} = useTranslation();
@@ -22,7 +19,7 @@ export default function CreateUserPage() {
 
     setLoading(true);
     try {
-      await axios.post(`${EXPO_PUBLIC_API_URL}/users`, form);
+      await api.post(`/users`, form);
       Alert.alert(t('app.success'), t('app.successUserCreation'));
       router.back();
     } catch (error) {
