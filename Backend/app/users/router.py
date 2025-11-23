@@ -42,7 +42,14 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 @router.put("/{user_id}", response_model=UserOut)
 def update_user(user_id: int, body: UserUpdate, db: Session = Depends(get_db)):
     """Update existing user fields (partial allowed)."""
-    logger.info(f"[UPDATE USER] id={user_id} fields={body.dict(exclude_unset=True)}")
+
+    # Pydantic v1 & v2 safe way to get only provided fields
+    if hasattr(body, "model_dump"):
+        fields = body.model_dump(exclude_unset=True)
+    else:
+        fields = body.dict(exclude_unset=True)
+
+    logger.info(f"[UPDATE USER] id={user_id} fields={fields}")
     updated = service.update_user(db, user_id, body)
     logger.info(f"[UPDATE USER] success id={user_id}")
     return updated
