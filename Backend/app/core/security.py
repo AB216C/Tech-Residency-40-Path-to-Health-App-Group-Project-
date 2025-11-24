@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from jose import jwt, jws, ExpiredSignatureError, JWSError, JWTError
 from jose.exceptions import JWTClaimsError
 from typing_extensions import Annotated
@@ -10,6 +10,7 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session
 
+from app.users import schemas
 from app.api.deps import get_db
 from app.users.schemas import UserCreate
 
@@ -27,7 +28,7 @@ AUTH0_DOMAIN = "dev-2siyddrbx6u3mzlq.us.auth0.com"
 CLIENT_ID = "lAU215KbpDsBudRB7WBCT0buhCVCUdKU"
 CLIENT_SECRET = "HppKk-YH_DMU7ggR20Z_HaaJSNVQGKnT_iAIcDdRQ5BwfRSajND-YZCBHvy6twc5"
 AUDIENCE = "https://apithreats.com/api/elre"
-REDIRECT_URI = "http://localhost:8000/docs"  # "com.elre.expoapp:///" 
+REDIRECT_URI = "com.elre.expoapp:///"  # "http://localhost:8000/docs" 
 
 JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"
 jwks = requests.get(JWKS_URL).json().get("keys", [])
@@ -50,7 +51,6 @@ def find_public_key(kid):
             return key
     raise HTTPException(status_code=401, detail="Invalid token header")
 
-
 def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(security)]):
     try:
         unverified_header = jws.get_unverified_header(credentials.credentials)
@@ -68,23 +68,13 @@ def validate_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(
 # -----------------------------
 # Routes
 # -----------------------------
-@router.get("/protected")
-@limiter.limit("20/minute")
-def protected(
-    request: Request,
-    user_claims: UserClaims = Depends(validate_token),
-):
+@router.get("/protected") # protected route for testing
+def protected(user_claims: UserClaims = Depends(validate_token)):
     return user_claims
-
 
 @router.post("/register")
 @limiter.limit("5/minute")
-def register_user(
-    request: Request,
-    user: UserCreate,
-    db: Session = Depends(get_db),
-    user_claims: UserClaims = Depends(validate_token),  # ✅ now protected
-):
+def register_user(request: Request, user: UserCreate, db: Session = Depends(get_db)):
     """
     Send Auth0 magic link for passwordless login.
     """
@@ -112,7 +102,6 @@ def register_user(
 
     return {"message": f"Magic link sent to {user.email}"}
 
-
 @router.get("/login")
 @limiter.limit("10/minute")
 def login(request: Request):
@@ -125,39 +114,91 @@ def login(request: Request):
         f"&audience={AUDIENCE}"
     )
 
-
 @router.get("/token")
-@limiter.limit("20/minute")
-def get_access_token(request: Request, code: str):
+def get_access_token(request: Request, code: str, db: Session = Depends(get_db)):
     """
-    Exchange authorization code for access token.
+    Exchange authorization code for access token and ensure local user exists.
+    Returns structured JSON even on errors.
     """
-    url = f"https://{AUTH0_DOMAIN}/oauth/token"
-    payload = {
-        "grant_type": "authorization_code",
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
-        "code": code,
-        "redirect_uri": REDIRECT_URI
-    }
-    headers = {"content-type": "application/x-www-form-urlencoded"}
+    import traceback
+    from app.users.service import create_user
+    from app.users.repository import get_by_email
 
-    response = requests.post(url, data=payload, headers=headers)
-    if response.status_code != 200:
-        raise HTTPException(status_code=response.status_code, detail=response.json())
+    try:
+        # 1. Exchange auth code for token
+        token_url = f"https://{AUTH0_DOMAIN}/oauth/token"
+        token_payload = {
+            "grant_type": "authorization_code",
+            "client_id": CLIENT_ID,
+            "client_secret": CLIENT_SECRET,
+            "code": code,
+            "redirect_uri": REDIRECT_URI
+        }
+        token_res = requests.post(
+            token_url,
+            data=token_payload,
+            headers={"content-type": "application/x-www-form-urlencoded"},
+            timeout=10
+        )
 
-    return response.json()
+        if token_res.status_code != 200:
+            return JSONResponse(
+                status_code=token_res.status_code,
+                content={"error": "Auth0 token exchange failed", "details": token_res.text}
+            )
 
+        token_data = token_res.json()
+        access_token = token_data.get("access_token")
+        if not access_token:
+            return JSONResponse(
+                status_code=500,
+                content={"error": "No access_token returned by Auth0", "details": token_data}
+            )
+
+        # 2. Fetch user info
+        userinfo_res = requests.get(
+            f"https://{AUTH0_DOMAIN}/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=10
+        )
+
+        if userinfo_res.status_code != 200:
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Failed to fetch user info", "details": userinfo_res.text}
+            )
+
+        userinfo = userinfo_res.json()
+        email = userinfo.get("email")
+        if not email:
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Email not returned by Auth0", "details": userinfo}
+            )
+
+        # 3. Ensure local user exists
+        existing_user = get_by_email(db, email)
+        if not existing_user:
+            new_user_payload = schemas.UserCreate(
+                email=email,
+                first_name="",
+                last_name=""
+            )
+            create_user(db, new_user_payload)
+
+        # 4. Return token data
+        return token_data
+
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"error": str(e), "traceback": traceback.format_exc()}
+        )
 
 @router.get("/logout")
-@limiter.limit("10/minute")
 def logout(request: Request):
-    """
-    Public logout endpoint (no auth required).
-    """
     return RedirectResponse(
         f"https://{AUTH0_DOMAIN}/v2/logout"
         f"?returnTo={REDIRECT_URI}"
         f"&client_id={CLIENT_ID}"
     )
-

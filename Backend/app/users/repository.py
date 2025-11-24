@@ -53,3 +53,15 @@ def soft_delete_user(db: Session, user_id: int) -> bool:
     db.add(u)
     db.commit()
     return True
+
+def get_by_auth_id(db: Session, auth_id: str) -> Optional[models.User]:
+    return db.query(models.User).filter(models.User.auth_id == auth_id).first()
+
+def soft_delete_by_auth_id(db: Session, auth_id: str) -> bool:
+    u = get_by_auth_id(db, auth_id)
+    if not u:
+        return False
+    u.is_active = False
+    db.add(u)
+    db.commit()
+    return True
