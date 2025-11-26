@@ -115,7 +115,7 @@ export const UserProvider = ({children}) => {
         try {
             const accessTokenRes = await api.get(`/auth/token?code=${code}`); // const accessTokenRes = await api.get(`/auth/token?code=${code}&redirect_uri=${encodeURIComponent(redirectUri)}`);
             const accessTokenJSON = accessTokenRes.data;
-            console.log(accessTokenJSON.access_token)
+            // console.log(accessTokenRes)
             await SecureStore.setItemAsync("accessToken", accessTokenJSON.access_token);
             await SecureStore.setItemAsync("idToken", accessTokenJSON.id_token);
 
