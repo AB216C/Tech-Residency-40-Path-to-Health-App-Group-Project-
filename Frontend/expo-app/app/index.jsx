@@ -1,4 +1,4 @@
-import { View, StyleSheet, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { StyleSheet, ActivityIndicator } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
@@ -7,7 +7,6 @@ import { useUser } from '../hooks/useUser.js';
 import Spacer from '../components/Spacer.jsx';
 import ThemedView from '../components/ThemedView.jsx';
 import TestBackendAPI from './testBackendAPI.js';
-import api from '../utils/api.js';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -17,6 +16,7 @@ export default function Index () {
 
     useEffect (() => {
         const getUser = async () => {
+            // // Redirect to dashboard page or CompleteProfile page depending on whether user is new
             // const res = await api.get(`/users/${user.sub}`);
             // console.log(res)
             // if (res.status === 422) {

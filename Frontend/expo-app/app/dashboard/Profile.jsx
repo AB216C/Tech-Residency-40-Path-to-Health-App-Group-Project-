@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react';
-import Spacer from '../../components/Spacer';
 import ThemedText from '../../components/ThemedText';
 import ThemedView from '../../components/ThemedView';
 import { useUser } from '../../hooks/useUser';
 import { Image, StyleSheet, Dimensions, Pressable, ActivityIndicator } from 'react-native';
-import Constants from 'expo-constants';
-import getUser from '../../components/getUser';
 import { useTranslation } from 'react-i18next';
 
-const EXPO_PUBLIC_API_URL = Constants.expoConfig.extra.apiUrl;
 import { useRouter } from 'expo-router';
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -28,22 +23,8 @@ const adminEmails = [
 ];
 
 const Profile = () => {
-    const { t } = useTranslation();
-    const { user, logout, loading, deleteUser } = useUser();
-    // const [userData, setUserData] = useState(null);
-
-    // useEffect(() => {
-    //     const fetchUserData = async () => {
-    //         const userData = await getUser();
-
-    //         if (!userData) {
-    //             console.log("error fetching user data");
-    //         }
-    //         setUserData(userData);
-    //     }
-        
-    //     fetchUserData();
-    // }, [])
+  const { t } = useTranslation();
+  const { user, logout, loading, deleteUser } = useUser();
   const router = useRouter();
 
   const isAdmin = adminEmails.includes(user?.email);

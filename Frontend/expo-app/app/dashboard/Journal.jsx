@@ -29,6 +29,7 @@ const Journal = () => {
         fetchEntries();
     }, [])
 
+    // Reset entries and error message when user leaves Journal page
     useFocusEffect(
         useCallback(() => {
             fetchEntries();
@@ -36,6 +37,7 @@ const Journal = () => {
         }, [])
     );
 
+    // Group the entries by date, returns the date groups
     const groupByDate = (entries) => {
         const groups = {};
 

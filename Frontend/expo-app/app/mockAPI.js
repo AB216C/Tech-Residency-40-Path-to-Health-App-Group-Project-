@@ -6,7 +6,6 @@ export default function MockAPI(){
     const [task, setTask] = useState([]);
     const [loading, setLoading] = useState(true);
 
-
     useEffect(()=>{
         fetch('https://jsonplaceholder.typicode.com/todos')
         .then((response)=>response.json())
