@@ -25,6 +25,8 @@ export const UserProvider = ({children}) => {
         path: '/'
     });
 
+    // This useEffect is for magic link login but I had trouble figuring out to test magic link. 
+
     // useEffect(() => {
     //     const handleRedirect = async ({ url }) => {
     //         const { queryParams } = Linking.parse(url);

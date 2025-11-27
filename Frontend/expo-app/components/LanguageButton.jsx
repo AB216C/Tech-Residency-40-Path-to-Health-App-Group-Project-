@@ -1,13 +1,10 @@
 import { TouchableOpacity, Text, StyleSheet, Image, Dimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { changeAppLanguage } from "../i18n";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 
 export default function LanguageButton({ style }) {
     const { i18n } = useTranslation();
-    const inset = useSafeAreaInsets();
-    const {width: screenWidth} = Dimensions.get('window');
 
     const toggleLanguage = () => {
         const newLng = i18n.language === "en" ? "tr" : "en";
