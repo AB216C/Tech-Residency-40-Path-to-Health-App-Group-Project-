@@ -1,45 +1,58 @@
-version: "3.9"
 
 services:
   db:
-    build: ./Database
+    image: pgvector/pgvector:pg16
     container_name: postgres_elre_db
     env_file:
-      - ./Database/.env
+      - ./Backend/app/db/.env
     ports:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./Database/initdb:/docker-entrypoint-initdb.d
+      # All *.sql inside initdb/ will run automatically on first boot
+      - ./Backend/app/db/initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-elre}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build:
-      context: ./Backend         
-      dockerfile: Dockerfile     
+      context: ./Backend
+      dockerfile: Dockerfile
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    environment:
+      # Keep simple for now; move to an API .env later if you want
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/elre
     ports:
       - "5500:5500"
 
-  web:
-    build:
-      context: ./Frontend
-    container_name: expo_frontend
-    ports:
-      - "19000:19000"
-      - "19001:19001"
-      - "19002:19002"
-      - "19006:19006"
-    volumes:
-      - ./Frontend/expo-app:/app
-      - node_modules:/app/node_modules
-    environment:
-      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
-      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
-    command: ["npx","expo","start","--tunnel", "--web","--port", "19000"]
-    stdin_open: true
-    tty: true
-
+  # web:
+  #   build:
+  #     context: ./Frontend
+  #     dockerfile: Dockerfile
+  #   container_name: expo_frontend
+  #   ports:
+  #     - "19000:19000"
+  #     - "19001:19001"
+  #     - "19002:19002"
+  #     - "19006:19006"
+  #   volumes:
+  #     - ./Frontend/expo-app:/app
+  #     - web_node_modules:/app/node_modules
+  #   depends_on:
+  #     - api
+  #   environment:
+  #     - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+  #     - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
+  #     - API_URL=http://10.0.2.2:5500
+  #   command: ["npx","expo","start","--lan","--web","--port","19000"]
+  #   stdin_open: true
+  #   tty: true
 
 volumes:
   db_data:
-  node_modules:
+  # web_node_modules:
